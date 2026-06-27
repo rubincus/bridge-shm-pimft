@@ -1,0 +1,4 @@
+alternative,label,rationale,score,detectable_5_fraction,confounded_count,mean_abs_area_prestress_cosine,mean_area_prestress_separation_z,mean_top6_fisher,final_condition_number,n_sensors
+stay_dense,B_stay_force_dense,Agrega pares de fuerzas en tirantes porque area y pretensado modifican primero la redistribucion axial local.,141.1331647327036,1.0,0.0,0.8631456176682313,498.9693462018574,0.5999250808988701,103064.0630661588,24.0
+hybrid,C_hybrid_global_local,"Combina fuerzas de tirantes con desplazamientos verticales/laterales para capturar redistribucion global, torsion y respuesta de pilonos.",139.19169549793463,1.0,0.0,0.8793873048815768,414.2219285119808,0.5999250808988701,66939.7335316818,35.0
+base,A_base_sparse,"Representa la instrumentacion escasa actual: desplazamientos de tablero, derivas de pilono y pocas fuerzas de tirantes.",121.64070473231642,1.0,6.0,0.8205640374311618,222.08433328487789,0.7157266546017246,93183.53143231213,12.0

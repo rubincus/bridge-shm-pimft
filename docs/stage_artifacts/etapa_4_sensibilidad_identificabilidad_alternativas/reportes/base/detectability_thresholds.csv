@@ -1,0 +1,17 @@
+mechanism,target,min_detectable_severity,detected_5pct,detected_10pct,detected_20pct
+area_loss,C_P1_L_020,0.05,1,1,1
+prestress_loss,C_P1_L_020,0.05,1,1,1
+area_loss,C_P1_R_080,0.05,1,1,1
+prestress_loss,C_P1_R_080,0.05,1,1,1
+area_loss,C_P1_L_160,0.05,1,1,1
+prestress_loss,C_P1_L_160,0.05,1,1,1
+area_loss,C_P1_R_200,0.05,1,1,1
+prestress_loss,C_P1_R_200,0.05,1,1,1
+area_loss,C_P2_L_200,0.05,1,1,1
+prestress_loss,C_P2_L_200,0.05,1,1,1
+area_loss,C_P2_R_240,0.05,1,1,1
+prestress_loss,C_P2_R_240,0.05,1,1,1
+area_loss,C_P2_L_320,0.05,1,1,1
+prestress_loss,C_P2_L_320,0.05,1,1,1
+area_loss,C_P2_R_380,0.05,1,1,1
+prestress_loss,C_P2_R_380,0.05,1,1,1

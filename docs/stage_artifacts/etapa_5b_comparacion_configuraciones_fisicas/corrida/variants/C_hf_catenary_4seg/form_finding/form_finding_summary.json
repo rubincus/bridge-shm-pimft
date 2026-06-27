@@ -1,0 +1,7 @@
+{
+  "converged": true,
+  "iterations": 13,
+  "max_relative_force_error": 0.04574968995873718,
+  "tolerance": 0.05,
+  "initial_strains_file": "C:\\Investigaci\u00f3n\\Puente\\etapa_5b_comparacion_configuraciones_fisicas\\corrida\\variants\\C_hf_catenary_4seg\\form_finding\\form_finding_initial_strains.json"
+}

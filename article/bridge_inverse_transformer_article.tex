@@ -1,0 +1,2662 @@
+%% Draft article for Engineering Structures
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tabularx,array}
+
+\graphicspath{{figures/}}
+\emergencystretch=2em
+
+\journal{Engineering Structures}
+
+\newcommand{\todofig}[2]{%
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}[c][0.20\textheight][c]{0.88\textwidth}
+\centering
+\textbf{Figure placeholder}\\[0.5em]
+#2
+\end{minipage}}
+\caption{#1}
+\end{figure}
+}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Observability-guided multi-fidelity learning for inverse damage identification in a cable-stayed bridge benchmark}
+
+% ORCID IDs: José Garcia 0000-0003-3126-8352; Luis Rojas 0009-0005-8935-7595;
+% David Martínez-Muñoz 0000-0001-5488-6001.
+\author[inst1]{José Garcia\fnref{fn1}}
+\ead{jose.garcia@pucv.cl}
+
+\author[inst1]{Luis Rojas\fnref{fn1}}
+\ead{luis.rojas.v@mail.pucv.cl}
+
+\author[inst2]{David Martínez-Muñoz\corref{cor1}\fnref{fn1}}
+\ead{damarmu1@cam.upv.es}
+
+\affiliation[inst1]{organization={Escuela de Ingeniería de Construcción y Transporte, Pontificia Universidad Católica de Valparaíso},
+            city={Valparaíso},
+            postcode={2362804},
+            country={Chile}}
+
+\affiliation[inst2]{organization={Universitat Politècnica de València},
+            city={Valencia},
+            postcode={46022},
+            country={Spain}}
+
+\cortext[cor1]{Corresponding author.}
+\fntext[fn1]{These authors contributed equally to this work.}
+
+\begin{abstract}
+This paper proposes an observability-guided multi-fidelity methodology for
+inverse damage identification in a cable-stayed bridge benchmark. The study
+develops a reproducible three-dimensional OpenSeesPy model to generate paired
+intact--damaged responses under quasi-static moving loads, temperature
+variability, measurement noise and sensor dropout. The benchmark includes
+structural verification, sensor-identifiability analysis, low-, medium- and
+high-fidelity finite-element models, a balanced held-out numerical evaluation
+set, a noisy-intact-reference audit and a limited external Z24 dynamic-data
+assimilation check. The inverse problem considers cable
+area loss, cable prestress loss, deck stiffness degradation, pylon stiffness
+degradation and bearing-system stiffness loss. Several classical and neural
+baselines are compared, including finite-element updating, Ensemble Kalman
+filtering, POD--Gaussian-process regression, MLP, LSTM, a supervised
+Transformer, multi-fidelity PINN variants and a weakly physics-informed
+late-fusion multi-fidelity Transformer (PI-MF-T). The results show that
+observability governs identifiability: stay-force sensors are required to
+separate cable area loss from prestress loss, while support-region measurements
+are required to identify bearing-system stiffness loss. On the balanced
+held-out set, PI-MF-T reaches a parameter-level F1 score of 0.713 and a
+bearing-stiffness-loss F1 score of 0.990, matching the supervised Transformer
+localization branch while reducing the damage-increment deck-response MAE from
+0.111 to 0.092 mm. The trivial intact-response predictor gives 0.544 mm. With
+noisy intact references, PI-MF-T retains similar localization performance and
+reduces deck-response MAE from 0.135 mm for the supervised Transformer to
+0.101 mm. On Z24 acceleration records, a PI-MF-T-lite variant reaches damage
+F1 of 0.939 and improves hidden-sensor dynamic-feature reconstruction by 22\%
+relative to a measured healthy-reference bank. This external check supports
+binary damage assimilation and hidden-feature reconstruction, although the
+supervised Transformer retains lower healthy false positives and higher
+scenario macro-F1. The findings indicate that paired intact--damaged features,
+mechanism-specific sensing and multi-fidelity anchors govern inverse
+performance more strongly than any single explicit physics penalty. The study
+therefore provides a controlled numerical benchmark and a task-decoupled
+methodology for sensor-informed inverse bridge diagnosis, with an external
+dynamic-data assimilation check rather than full field validation of a specific
+structure.
+\end{abstract}
+
+\begin{highlights}
+\item A verified parametric cable-stayed bridge benchmark is built for inverse damage identification.
+\item A balanced final held-out set contains positives from all damage mechanisms.
+\item Thirty paired runs compare ST, MF-PINN variants and classical baselines.
+\item Damage-increment MAE is reported against the trivial intact-response predictor.
+\item PI-MF-T improves deck-response reconstruction, while no-physics variants remain strong localization competitors.
+\item A Z24 check probes dynamic-data assimilation with measured, non-exact healthy references.
+\end{highlights}
+
+\begin{keyword}
+cable-stayed bridge \sep inverse problem \sep structural health monitoring \sep physics-informed neural network \sep Transformer \sep multi-fidelity simulation
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Cable-stayed bridges are critical components of transportation networks and
+are often expected to remain operational under increasing traffic demand,
+environmental variability and progressive ageing. Their structural response is
+governed by a coupled interaction among the deck, pylons, stay cables, bearings
+and foundations. As a result, a measured change in response may be caused by
+several competing mechanisms, including loss of cable area, loss of stay
+prestress, effective stiffness degradation in the deck or pylons, bearing
+stiffness loss, thermal variation or changes in traffic loading. This makes
+damage diagnosis in cable-stayed bridges an inverse problem rather than a
+direct classification task.
+
+Structural health monitoring (SHM) and structural identification provide the
+general framework for addressing this problem. In SHM, measured responses are
+combined with physics-based models, statistical decision rules and engineering
+judgement to infer the condition of a structure
+\cite{Farrar2007SHM,Brownjohn2007SHM,Farrar2012SHMBook}. Classical
+vibration-based damage identification and finite-element model updating have
+provided important tools for this purpose
+\cite{Doebling1998DamageIdentification,Mottershead1993ModelUpdating,
+Friswell1995ModelUpdating}. However, practical bridge diagnosis remains
+difficult because monitoring data are usually sparse, noisy, environmentally
+dependent and available only for a limited number of structural states. In
+addition, different physical parameters may produce similar response
+signatures. For example, in a cable-supported bridge, a loss of cable area and
+a loss of cable prestress can both modify the axial-force path and global deck
+response. If the sensor layout does not observe the relevant mechanism, no
+inverse algorithm can reliably separate the two effects.
+
+The Z24 bridge benchmark has become an emblematic experimental reference case
+for SHM because it combines long-term measured vibration records, environmental
+variability and documented damage events \cite{Peeters2001Z24Environmental,
+Maeck2001Z24Damage}. In this study it is used only as an external
+dynamic-data assimilation audit, complementing the controlled numerical
+cable-stayed benchmark rather than replacing it.
+
+This observation motivates an observability-first view of inverse structural
+diagnosis. Before training a learning model, one should ask whether the target
+damage mechanisms are distinguishable from the available measurements. This
+requires sensitivity analysis, parameter-correlation checks and sensor-layout
+evaluation. In this sense, sensor placement is not only an instrumentation
+problem, but also a precondition for a well-posed inverse problem
+\cite{Fedorov1972OptimalDesign,Pukelsheim2006OptimalDesign,
+Papadimitriou2004OptimalSensors}. For cable-stayed bridges, this issue is
+particularly important because local cable-force measurements, global deck
+deflections, pylon drifts and support-region measurements provide different
+types of structural information. A network trained on poorly informative
+measurements may still fit response vectors, but the resulting predictions may
+not correspond to identifiable physical parameters.
+
+Machine learning has recently expanded the range of tools available for SHM,
+model updating and response reconstruction. Recurrent networks, convolutional
+models, Gaussian-process surrogates and attention-based architectures can learn
+complex mappings between sensor signals and damage indicators. Transformers,
+in particular, use self-attention to capture long-range dependencies in
+sequence data and have become a general architecture for learning structured
+input-output maps \cite{Vaswani2017Attention}. In structural monitoring, this
+is attractive because bridge responses under moving loads can be represented as
+ordered multichannel sequences, where different sensor locations and load
+positions jointly encode the underlying structural state.
+
+At the same time, purely data-driven models are often difficult to trust in
+engineering applications when training data are scarce or when extrapolation to
+unseen damage states is required. Physics-informed neural networks (PINNs)
+were introduced to reduce this limitation by embedding governing equations,
+boundary conditions or residual constraints into neural-network training
+\cite{Raissi2019PINN,Karniadakis2021PIML}. Since then, physics-informed
+machine learning has been developed for forward and inverse problems in
+computational mechanics, fluid mechanics, heat transfer and related areas
+\cite{Cuomo2022PINNReview}. However, PINNs are not automatically superior to
+data-driven models. Their performance can be sensitive to loss balancing,
+gradient pathologies, stiffness in the governing equations and conflicts between
+competing objectives \cite{Wang2021GradientPathologies,
+Wang2022WhenPINNsFail}. This is especially relevant in structural diagnosis,
+where the learning objective may combine discrete damage localization,
+continuous severity regression, nuisance-variable estimation and field
+reconstruction.
+
+Recent work has also started to combine attention mechanisms, neural
+operators and physics-informed learning. Transformer-based PINN frameworks
+and physics-informed Transformer neural operators have been proposed to
+improve the representation of temporal dependencies and solution operators in
+partial differential equation problems
+\cite{Zhao2023PINNsFormer,Boya2024PINTO}. These developments suggest that
+attention-based models can be useful in physics-constrained settings. However,
+their direct use in bridge diagnosis still raises open questions. In particular,
+it is unclear whether a single physics-regularized Transformer should be
+expected to improve both fine damage localization and response-field
+reconstruction, or whether these tasks should be separated. It is also unclear
+whether the main performance gains arise from the neural architecture itself,
+from the physics regularizers, from multi-fidelity data, from the paired
+intact--damaged representation, or simply from improved observability through
+better sensors.
+
+The present study addresses this gap by developing an observability-guided
+multi-fidelity methodology for inverse damage identification in a parametric
+cable-stayed bridge benchmark. The bridge considered here is not intended to
+represent an existing structure. It is used as a controlled numerical benchmark
+in which the true damage parameters, nuisance variables, sensor noise, dropout
+and fidelity level are known. This choice allows the inverse-identification
+workflow to be evaluated under conditions that are difficult to obtain in field
+monitoring, where the actual damage state is usually unknown. Therefore, the
+contribution of the paper is methodological rather than site-specific: it
+provides an auditable framework for sensor-informed inverse diagnosis, model
+verification, multi-fidelity simulation and task-decoupled learning.
+
+The proposed framework is built around four ideas. First, the finite-element
+model is verified before it is used to generate data. Equilibrium, symmetry,
+component benchmarks, mesh convergence, modal convergence and cable-force
+checks are treated as prerequisites for learning. Second, sensor layouts are
+evaluated using sensitivity and identifiability metrics before the inverse
+models are trained. This step explicitly tests whether cable area loss,
+prestress loss, deck degradation, pylon degradation and bearing stiffness loss
+are observable from the selected measurements. Third, low-, medium- and
+high-fidelity finite-element models are used in a multi-fidelity setting. The
+medium-fidelity model generates most samples, while selected high-fidelity
+anchors introduce tension-only stays, sag correction, initial-strain prestress,
+form finding and enriched support modelling. Fourth, the inverse-learning
+architecture is task-decoupled. A supervised Transformer branch is used for
+damage localization and severity estimation, while a weakly physics-informed
+multi-fidelity branch is used for POD-based reconstruction of the unmeasured
+vertical deck-response field and nuisance-variable estimation.
+
+This task-decoupled model is referred to as PI-MF-T. It should not be
+interpreted as a strong-form PINN that enforces continuum equilibrium
+residuals through automatic differentiation. Instead, it is a weakly
+physics-informed late-fusion Transformer: physics enters through verified
+finite-element data, high-fidelity anchors, reduced-order response
+coordinates, bounded structural parameters and mechanism-consistency
+regularizers. This distinction is important because one of the questions
+examined in this paper is whether explicit physics penalties are actually the
+dominant source of inverse-identification performance.
+
+The main contributions of this work are as follows:
+
+\begin{enumerate}
+    \item A reproducible and verified three-dimensional cable-stayed bridge
+    benchmark is developed for inverse damage identification under moving
+    quasi-static traffic loads, temperature variation, measurement noise,
+    sensor dropout and paired intact--damaged response records.
+
+    \item An observability-guided sensor-design workflow is introduced to
+    quantify the distinguishability of cable area loss, prestress loss, deck
+    degradation, pylon degradation and bearing stiffness loss before neural
+    training. This workflow shows that mechanism-specific sensing is a
+    prerequisite for physically meaningful inverse diagnosis.
+
+    \item A weakly physics-informed late-fusion multi-fidelity Transformer is
+    formulated to decouple damage localization from vertical deck-response
+    reconstruction. The architecture preserves the discriminative capability of
+    a supervised Transformer while assigning field reconstruction and nuisance
+    estimation to a multi-fidelity physics-guided branch.
+
+    \item A systematic comparison is conducted against finite-element updating,
+    Ensemble Kalman filtering, POD--Gaussian-process regression, MLP, LSTM,
+    supervised Transformer and several physics/multi-fidelity ablations. The
+    comparison is reported over repeated paired runs and includes
+    damage-increment reconstruction relative to the trivial intact-response
+    predictor.
+
+    \item The study provides a critical interpretation of physics-informed
+    learning in this setting. Rather than assuming that physics penalties are
+    universally beneficial, the results identify when observability, paired
+    representations and high-fidelity anchors govern performance more strongly
+    than any single physics regularizer.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:methods}
+describes the proposed methodology, including the bridge finite-element model,
+damage parameterization, moving-load simulation, virtual sensors,
+multi-fidelity hierarchy, sensitivity analysis, inverse neural architectures,
+baselines and evaluation metrics. Section~\ref{sec:results} presents the
+structural verification results, the sensor-identifiability study, the
+multi-fidelity model comparison, the progression of the inverse models, the
+baseline and ablation studies, the final PI-MF-T evaluation and the external
+Z24 dynamic-data assimilation check. The final section discusses the
+implications of the results for observability-guided monitoring, the
+limitations of the numerical benchmark and the steps required for transfer to
+laboratory or field bridge data.
+%
+% IMPORTANT IMPLEMENTATION REQUIREMENTS:
+% 1. Apply the stiffness-retention factor only once to EA, EIy, EIz and GJ.
+% 2. Treat the archived final split as a held-out numerical split, not
+%    as external field validation.
+% 4. The present moving-load simulation is quasi-static. Channels denoted
+%    as acceleration are numerical second derivatives of displacement
+%    snapshots and should not be presented as measured dynamic accelerations.
+
+\section{Methods}
+\label{sec:methods}
+
+The study was organized in the same order in which a structural monitoring
+problem would normally be built: first the bridge model, then the loading and
+environmental conditions, then the sensor information, and finally the inverse
+algorithms. This ordering matters because the neural networks are asked to
+identify physical parameters, not only to fit response vectors. The finite-element
+model, damage mechanisms, nuisance variables, sensor layouts and multi-fidelity
+anchors are therefore fixed before the learning models are compared.
+
+\subsection{Research design and methodological scope}
+\label{subsec:research_design}
+
+The proposed framework combines a verified three-dimensional finite-element
+model, virtual structural monitoring, multi-fidelity simulation, sensitivity
+analysis, reduced-order modelling, and inverse machine learning for damage
+diagnosis in a cable-stayed bridge. This organization follows the general
+logic of structural health monitoring and structural identification, where
+physics-based models, measured or simulated responses, and statistical
+decision rules are integrated to infer the condition of a structural system
+\cite{Farrar2007SHM,Farrar2012SHMBook,Brownjohn2007SHM,Doebling1998DamageIdentification,Carden2004VibrationSHM}.
+
+The complete workflow is organized into five connected blocks: (i) structural
+modelling and verification; (ii) generation of controlled intact and damaged
+scenarios; (iii) sensor sensitivity and parameter-identifiability analysis;
+(iv) inverse estimation of physical parameters and unmeasured structural
+response; and (v) comparison against alternative numerical and
+machine-learning methods. The multi-fidelity component is used in the same
+spirit as surrogate-assisted inference: a relatively inexpensive production
+model supplies most samples, while higher-fidelity analyses provide selective
+anchors for physically more demanding cases
+\cite{Kennedy2000MultiFidelity,Peherstorfer2018MultiFidelity}.
+
+Table~\ref{tab:acronyms} defines the abbreviations used in the methodological
+description, result tables and figure captions.
+
+\begin{table}[H]
+\centering
+\caption{Acronyms and short labels used in the manuscript.}
+\label{tab:acronyms}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Label & Meaning & Label & Meaning \\
+\midrule
+FE & finite-element & LF/MF/HF & low-, medium- and high-fidelity models \\
+D0--D7 & pilot damage classes & PINN & physics-informed neural network \\
+ROM & reduced-order model & POD & proper orthogonal decomposition \\
+ST & supervised Transformer baseline & MF-PINN & multi-fidelity physics-regularized PINN \\
+PI-MF-T & weakly physics-informed late-fusion multi-fidelity Transformer & hard PI-MF-T & single Transformer trained with the full physics-regularized loss \\
+PI-MF-T-lite & reduced Z24 Transformer with healthy-reference contrast and PCA-ROM branch & Z24 & external bridge acceleration benchmark \\
+PCA & principal component analysis & GP & Gaussian process \\
+EnKF & Ensemble Kalman filter & MLP & multilayer perceptron \\
+LSTM & long short-term memory network & CI & confidence interval \\
+FPR & false-positive rate & MAE/RMSE & mean absolute error/root mean-square error \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The word \emph{stage} is reserved for the chronological development and
+validation milestones summarized in Table~\ref{tab:stage_map}. The letters in
+Fig.~\ref{fig:workflow} denote broader workflow blocks, so they should not be
+confused with these development stages. This distinction is useful because the
+paper reports early structural checks, intermediate identifiability studies and
+the final inverse-learning comparisons in a single manuscript.
+
+\begin{table}[H]
+\centering
+\caption{Development-stage map used to organize the numerical study.}
+\label{tab:stage_map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Stage & Purpose & Main role in the manuscript \\
+\midrule
+Stage 1 & Reproducible MF base &
+Parametric bridge, D0--D7 pilot scenarios, traffic/thermal variability, noise,
+dropout and manifests. \\
+Stage 2 & Structural verification &
+Equilibrium, symmetry, component benchmarks, mesh/modal convergence, cable
+forces and engineering ledgers. \\
+Stage 3 & Controlled pilot campaign &
+Balanced 64-scenario pilot with sparse sensors and scenario-wise data
+partitions. \\
+Stage 4 & Sensitivity and identifiability &
+Sensor rankings, parameter correlations, confounding checks and detectable
+damage thresholds. \\
+Stage 5 & Physical-fidelity enrichment &
+LF/MF/HF hierarchy, tension-only stays, Ernst sag correction, initial-strain
+prestress, staged loading and selective HF anchors. \\
+Stage 6 & Inverse MF-PINN development &
+Stage 6A--6D iterations from ROM--PINN to pairwise specialists and
+bearing-support sensing. \\
+Stage 7 & Baselines and ablations &
+Thirty paired runs comparing classical methods, neural baselines, MF-PINN
+variants and ablations. \\
+Stage 8 & PI-MF-T late fusion &
+Final comparison of PI-MF-T against ST and physics-regularized variants. \\
+Stage 9 & External dynamic-data check &
+Z24 acceleration records, measured healthy-reference bank, sparse sensors and
+hidden-channel reconstruction. \\
+Final audit & Balanced held-out and robustness checks &
+Expanded held-out set, damage-increment baseline, noisy intact reference and
+cable-force scale audit. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:workflow} summarizes the experimental logic used throughout
+the study. The figure is included at this point to clarify that the numerical
+campaign is sequential: structural checks and sensor-identifiability analyses
+are performed before the inverse models are trained and before the held-out
+partition is evaluated.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig01_workflow.pdf}
+\caption{Methodological workflow blocks used in the study. The pipeline connects the
+verified multi-fidelity finite-element bridge, the controlled numerical
+campaign, the inverse-learning models and the held-out statistical evidence used
+to compare ST, MF-PINN and the proposed PI-MF-T estimator.}
+\label{fig:workflow}
+\end{figure}
+
+The primary cable-stayed bridge benchmark is entirely numerical. No field or
+laboratory measurements were used to generate the cable-stayed bridge
+responses. A separate external Z24 check is included only as a limited
+dynamic-data assimilation audit using measured acceleration records from a
+different bridge type. For the primary benchmark, the main reason for adopting
+a simulation-based design was to retain exact
+knowledge of the imposed damage parameters and environmental variables, which
+is required to quantify localization error, severity error, false alarms and
+parameter confounding. Similar simulation-based inverse-learning designs have
+been used in recent physics-informed studies when controlled ground-truth
+parameters are needed for validation \cite{Raissi2019PINN,Lee2026MassConcretePINN}.
+
+All finite-element simulations were conducted in OpenSeesPy
+\cite{McKenna2011OpenSees,OpenSeesPyDocumentation}. The learning models were
+implemented in PyTorch \cite{Paszke2019PyTorch}. A common configuration file
+defined geometry, materials, section properties, sensor locations, fidelity
+level, damage parameters and stochastic scenario variables. Each simulation
+generated a compressed response file and a manifest containing the scenario
+identifier, random seed, data partition, fidelity, traffic variables, thermal
+variables, noise level, dropout rate and ground-truth damage vector.
+
+The production static analyses used a \texttt{BandGeneral} linear system,
+\texttt{RCM} numbering, \texttt{Transformation} constraints, a
+\texttt{NormDispIncr} convergence test with tolerance $10^{-8}$ and 50
+maximum iterations, a Newton algorithm and load-control increments equal to
+$1/n_{\mathrm{step}}$ for staged loading. Component verification tests used
+the same OpenSeesPy modelling conventions with tighter benchmark tolerances.
+Modal quantities were extracted with the OpenSees eigen solver from the lumped
+nodal mass matrix assembled from the permanent-load ledger. The Stage 8
+learning campaign was executed on CUDA using an NVIDIA GeForce RTX 4090; the
+archived summary reports 30 paired runs, 80 epochs, a batch size of 48, POD
+rank 10 and a total runtime of approximately $501\,\mathrm{s}$. The exact
+Python, OpenSeesPy, PyTorch and CUDA package versions were not stored in the
+current archive, which is retained as a reproducibility limitation to be
+closed before external release of the benchmark.
+
+\FloatBarrier
+
+
+
+\subsection{Three-dimensional finite-element model}
+\label{subsec:fe_model}
+
+\subsubsection{Bridge geometry and structural discretization}
+
+The numerical case study is a symmetric cable-stayed bridge, following the
+idealized component hierarchy commonly used for cable-supported bridge
+modelling \cite{Gimsing2012CableSupported,Irvine1981CableStructures}, with a total
+length of $400\,\mathrm{m}$, comprising two $100\,\mathrm{m}$ side spans and
+one $200\,\mathrm{m}$ central span. The deck width is $16\,\mathrm{m}$ and the
+two cable planes are located at transverse coordinates $y=\pm7\,\mathrm{m}$.
+The pylons are positioned at $x=100\,\mathrm{m}$ and $x=300\,\mathrm{m}$.
+Their foundations are located at $z=-30\,\mathrm{m}$, while the deck is
+located at $z=0$. Intermediate pylon levels were defined at $z=25$ and
+$55\,\mathrm{m}$, and the cable anchorage level was placed at
+$z=85\,\mathrm{m}$.
+
+The OpenSees model used three-dimensional nodes with six degrees of freedom.
+The deck was represented by two longitudinal edge girders connected through
+transverse beams and central deck nodes. Each pylon consisted of two vertical
+legs connected by transverse members at the $25$, $55$ and $85\,\mathrm{m}$
+levels. The deck and pylon members were represented by
+\texttt{elasticBeamColumn} elements. Linear geometric transformations were
+used for deck members, whereas a P--$\Delta$ transformation was assigned to
+the pylon legs. Stay cables were represented using corotational truss
+elements. The elastic finite-element idealization was intentionally kept
+simple enough for repeated inverse analyses while retaining axial, flexural,
+torsional and support-response channels relevant to structural identification
+\cite{Bathe1996FiniteElement}.
+
+A total of 36 stays was included: nine deck anchorage positions for each
+pylon and cable plane. For the first pylon, the longitudinal anchorage
+coordinates were
+$20$, $40$, $60$, $80$, $120$, $140$, $160$, $180$ and $200\,\mathrm{m}$.
+For the second pylon, the corresponding coordinates were
+$200$, $220$, $240$, $260$, $280$, $320$, $340$, $360$ and
+$380\,\mathrm{m}$.
+
+Figure~\ref{fig:bridge_layout} shows the geometric and instrumentation
+layout used in the final benchmark. The bridge is symmetric in geometry, but
+the inverse problem remains nontrivial because the imposed damage can affect
+local cable, deck, pylon and support parameters under lane-dependent moving
+loads.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig02_bridge_sensor_layout.pdf}
+\caption{Parametric cable-stayed bridge layout and final virtual sensor
+configuration. The selected channels combine global deck/pylon response,
+stay-force observables and local support-region measurements.}
+\label{fig:bridge_layout}
+\end{figure}
+
+Table~\ref{tab:bridge_properties} summarizes the principal geometric,
+material and sectional properties. The consistent unit system was
+$\mathrm{kN}$, $\mathrm{m}$ and $\mathrm{s}$, with the global $z$-axis
+oriented vertically.
+
+\begin{table}[!htbp]
+\centering
+\caption{Principal properties of the numerical bridge model.}
+\label{tab:bridge_properties}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}X p{0.26\textwidth}@{}}
+\toprule
+Component & Parameter & Adopted value \\
+\midrule
+Bridge geometry
+& Total length; side/main spans
+& $400\,\mathrm{m}$; $100$--$200$--$100\,\mathrm{m}$ \\
+
+Deck geometry
+& Deck width; cable-plane coordinates
+& $16\,\mathrm{m}$; $y=\pm7\,\mathrm{m}$ \\
+
+Pylons
+& Longitudinal positions; base and upper levels
+& $x=100$ and $300\,\mathrm{m}$;
+  $z=-30$, $0$, $25$, $55$ and $85\,\mathrm{m}$ \\
+
+Deck steel
+& Elastic and shear moduli; unit weight; thermal coefficient
+& $E=210\times10^{6}\,\mathrm{kN/m^2}$;
+  $G=80.769\times10^{6}\,\mathrm{kN/m^2}$;
+  $\gamma=78.5\,\mathrm{kN/m^3}$;
+  $\alpha=1.2\times10^{-5}\,{}^{\circ}\mathrm{C}^{-1}$ \\
+
+Pylon concrete
+& Elastic and shear moduli; unit weight; thermal coefficient
+& $E=36\times10^{6}\,\mathrm{kN/m^2}$;
+  $G=15\times10^{6}\,\mathrm{kN/m^2}$;
+  $\gamma=25\,\mathrm{kN/m^3}$;
+  $\alpha=1.0\times10^{-5}\,{}^{\circ}\mathrm{C}^{-1}$ \\
+
+Stay steel
+& Elastic modulus; ultimate strength; nominal area
+& $E=195\times10^{6}\,\mathrm{kN/m^2}$;
+  $f_{\mathrm{pu}}=1.86\times10^{6}\,\mathrm{kN/m^2}$;
+  $A_{c,0}=5.5\times10^{-3}\,\mathrm{m^2}$ \\
+
+Deck edge girder
+& $A$, $I_y$, $I_z$, $J$; distributed weight
+& $0.95\,\mathrm{m^2}$, $10$, $22$, $7.5\,\mathrm{m^4}$;
+  $92\,\mathrm{kN/m}$ \\
+
+Transverse deck member
+& $A$, $I_y$, $I_z$, $J$; distributed weight
+& $0.45\,\mathrm{m^2}$, $1.2$, $2.8$, $0.8\,\mathrm{m^4}$;
+  $28\,\mathrm{kN/m}$ \\
+
+Lower pylon section
+& $A$, $I_y$, $I_z$, $J$; distributed weight
+& $6.0\,\mathrm{m^2}$, $40$, $55$, $25\,\mathrm{m^4}$;
+  $150\,\mathrm{kN/m}$ \\
+
+Upper pylon section
+& $A$, $I_y$, $I_z$, $J$; distributed weight
+& $4.5\,\mathrm{m^2}$, $22$, $30$, $14\,\mathrm{m^4}$;
+  $112.5\,\mathrm{kN/m}$ \\
+
+Initial stay stress
+& Fraction of cable ultimate strength
+& $0.32f_{\mathrm{pu}}$ before thermal and damage corrections \\
+
+Additional deck load
+& Non-structural permanent load
+& $42\,\mathrm{kN/m}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Supports, self-weight and mass distribution}
+
+The pylon bases were fully fixed in the medium-fidelity model. In the
+high-fidelity model, each base was connected to a fixed ground node through
+six independent zero-length springs. Translational and rotational foundation
+stiffnesses of $5\times10^{8}\,\mathrm{kN/m}$ and
+$5\times10^{10}\,\mathrm{kN\,m/rad}$, respectively, were used.
+
+At each deck end, three bearing locations were defined at the left, central
+and right deck lines. The undamaged translational stiffnesses were
+
+\begin{equation}
+k_z=2.0\times10^{8}\,\mathrm{kN/m}, \qquad
+k_y=8.0\times10^{7}\,\mathrm{kN/m},
+\label{eq:bearing_stiffness}
+\end{equation}
+
+with longitudinal stiffnesses of $1.0\times10^{8}\,\mathrm{kN/m}$ at the
+fixed end and $2.0\times10^{5}\,\mathrm{kN/m}$ at the expansion end.
+Bearing damage was represented through a common stiffness-retention
+coefficient $r_b$,
+
+\begin{equation}
+\mathbf{k}_{b}^{\,d}=r_b\mathbf{k}_{b}^{\,0},
+\qquad
+d_b=1-r_b ,
+\label{eq:bearing_damage}
+\end{equation}
+
+where $d_b$ is the bearing stiffness-loss parameter estimated by the inverse
+models. This parameter scales the support system as a group. The benchmark
+therefore addresses bearing-stiffness-loss identification and detection; it
+does not distinguish which individual bearing line or deck end is damaged.
+
+Self-weight was converted into equivalent nodal forces using tributary
+lengths. Deck, transverse-member, pylon and cable masses were assigned
+consistently from the same weight ledger. This common ledger was used to
+check the equality between structural weight, nodal mass multiplied by
+gravity and the sum of vertical reactions.
+
+\subsubsection{Structural damage representation}
+
+Cable area and pretension losses were parameterized independently. For cable
+$c$, the damaged area was
+
+\begin{equation}
+A_c=A_{c,0}(1-d_{A,c}),
+\label{eq:cable_area_damage}
+\end{equation}
+
+where $d_{A,c}$ denotes the fractional area loss. The target prestress,
+including pretension loss and cable temperature, was defined as
+
+\begin{equation}
+\sigma_{0,c}
+=
+\max\left[
+0.02f_{\mathrm{pu}},
+\;
+0.32f_{\mathrm{pu}}(1-d_{P,c})
+-
+E_{\mathrm{eff},c}\alpha_c T_c
+\right],
+\label{eq:cable_prestress}
+\end{equation}
+
+where $d_{P,c}$ is the fractional prestress loss and $T_c$ is the cable
+temperature change relative to the reference prestress state. Thus
+$T_c=0$ leaves the nominal cable prestress unchanged in this simplified
+thermal representation.
+
+Deck and pylon degradation was represented by a stiffness-retention factor
+$r_E=1-d_E$. To preserve a direct relation between the imposed parameter and
+the actual structural stiffness, the retention factor was applied once:
+
+\begin{equation}
+\left\{
+EA,\;EI_y,\;EI_z,\;GJ
+\right\}_{d}
+=
+(1-d_E)
+\left\{
+EA,\;EI_y,\;EI_z,\;GJ
+\right\}_{0}.
+\label{eq:member_stiffness_damage}
+\end{equation}
+
+Five longitudinal deck zones were considered:
+$0$--$80$, $80$--$140$, $140$--$220$, $220$--$320$ and
+$320$--$400\,\mathrm{m}$. Four pylon damage groups were considered:
+the first pylon, the second pylon, members associated with the
+$55\,\mathrm{m}$ level, and upper pylon members.
+
+\begin{table}[H]
+\centering
+\caption{Pylon damage groups used by the inverse benchmark.}
+\label{tab:pylon_groups}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}X p{0.18\textwidth}X@{}}
+\toprule
+Parameter group & Element-tag rule & Overlap & Combination rule \\
+\midrule
+$d_{Y,1}$: P1 & Elements whose tag contains \texttt{P1} & Can overlap with level tags & Multiplicative stiffness retention \\
+$d_{Y,2}$: P2 & Elements whose tag contains \texttt{P2} & Can overlap with level tags & Multiplicative stiffness retention \\
+$d_{Y,3}$: Z55 & Elements whose tag contains \texttt{Z55} & Can overlap with P1/P2 & Multiplicative stiffness retention \\
+$d_{Y,4}$: TOP & Elements whose tag contains \texttt{TOP} & Can overlap with P1/P2 & Multiplicative stiffness retention \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The pylon parameters are diagnostic group variables rather than a strictly
+disjoint element partition. The P1/P2 labels describe tower identity, whereas
+Z55/TOP describe elevation-sensitive response groups. If two active labels
+apply to the same pylon element, the implemented stiffness-retention factors
+are multiplied. This representation allows both tower-level and height-level
+damage hypotheses, but mechanism-wise interpretation of simultaneous pylon
+groups should account for this overlap.
+
+The deck and pylon materials remained elastic. Therefore, the imposed
+damage parameters represent effective stiffness degradation rather than an
+explicit simulation of cracking, yielding, corrosion propagation or
+fatigue-fracture mechanics.
+
+\subsection{Moving-vehicle analysis and virtual measurements}
+\label{subsec:moving_vehicle}
+
+\subsubsection{Vehicle loading}
+
+The vehicle model consisted of nine axles with nominal vertical loads
+
+\begin{equation}
+\mathbf{P}_{v}
+=
+[180,180,220,220,240,240,210,210,180]\;\mathrm{kN},
+\end{equation}
+
+and consecutive axle spacings
+
+\begin{equation}
+\Delta\mathbf{x}_{v}
+=
+[1.5,1.5,3.2,1.5,1.5,3.8,1.5,1.5]\;\mathrm{m}.
+\end{equation}
+
+All axle loads were multiplied by a scenario-specific load factor
+$\lambda_P$. Three traffic lanes were represented by transverse vehicle
+coordinates $y_v=-3.5$, $0$ and $3.5\,\mathrm{m}$. At each longitudinal
+vehicle position, axle loads were distributed between adjacent deck stations
+using linear interpolation and among the left, central and right deck lines
+using transverse distance weights.
+
+The current implementation generated a sequence of independent quasi-static
+solutions under moving axle loads, rather than a direct transient
+vehicle--bridge interaction analysis \cite{Fryba1999MovingLoads,Yang2004VehicleBridge}.
+At vehicle-front position $x_k$, the equilibrium problem was
+
+\begin{equation}
+\mathbf{r}
+\left(
+\mathbf{u}_k;\boldsymbol{\theta}
+\right)
+=
+\mathbf{f}_{\mathrm{int}}
+\left(
+\mathbf{u}_k;\boldsymbol{\theta}
+\right)
+-
+\mathbf{f}_{g}
+-
+\mathbf{f}_{p}
+-
+\mathbf{f}_{v}(x_k)
+=
+\mathbf{0},
+\label{eq:quasi_static_equilibrium}
+\end{equation}
+
+where $\boldsymbol{\theta}$ contains the structural and damage parameters,
+$\mathbf{f}_{g}$ is the permanent load vector, $\mathbf{f}_{p}$ represents
+the prestress contribution and $\mathbf{f}_{v}$ is the position-dependent
+vehicle load.
+
+Vehicle-front positions ranged from $-20$ to $435\,\mathrm{m}$ so that the
+complete entry and exit of the axle group were represented. A pseudo-time
+coordinate was assigned according to
+
+\begin{equation}
+t_k=\frac{x_k-x_0}{v},
+\label{eq:pseudo_time}
+\end{equation}
+
+where $v$ is the prescribed vehicle speed. The initial pilot used 21 vehicle
+positions, whereas the final inverse benchmark used nine positions to reduce
+the cost of the multi-seed comparison.
+
+\subsubsection{Virtual sensors}
+
+The initial sensor layout contained 12 channels: three vertical deck
+displacements, three displacement-derived acceleration channels, two
+longitudinal pylon-top drifts and four stay-force measurements. The final
+bearing-support layout contained 51 channels and combined:
+
+\begin{itemize}
+    \item vertical and lateral deck displacements;
+    \item vertical responses at the deck edges;
+    \item longitudinal and transverse pylon-top drift;
+    \item 16 stay-force channels distributed between both pylons and cable
+          planes; and
+    \item translations and rotations at, and immediately adjacent to, both
+          end-bearing regions.
+\end{itemize}
+
+For channels labelled as acceleration, the quasi-static displacement sequence
+was differentiated twice with respect to the pseudo-time coordinate,
+
+\begin{equation}
+a_s(t_k)
+\approx
+\frac{\mathrm{d}^2u_s(t_k)}{\mathrm{d}t^2}.
+\label{eq:pseudo_acceleration}
+\end{equation}
+
+These quantities are response-shape descriptors and should not be interpreted
+as accelerations obtained from a full transient analysis.
+
+Gaussian noise was added independently to each sensor channel. The standard
+deviation for channel $s$ was defined from its clean response as
+
+\begin{equation}
+\sigma_{n,s}
+=
+\frac{\sigma_{y,s}}
+     {10^{\mathrm{SNR}/20}},
+\label{eq:noise}
+\end{equation}
+
+where $\sigma_{y,s}$ is the standard deviation of the clean signal.
+Independent samples were subsequently removed with probability
+$p_{\mathrm{drop}}$. Missing values were stored as \texttt{NaN} and replaced
+by zero during feature assembly after channel normalization. No additional
+binary missing-data channel was used.
+
+\subsubsection{Thermal variables}
+
+Three thermal quantities were retained in each scenario: uniform temperature
+change $T_u$, a deck temperature-difference proxy $G_T$, and cable temperature
+change $T_c$. The zero value corresponds to the reference state used to assign
+nominal cable prestress. In the present implementation,
+
+\begin{equation}
+T_c=T_u+0.4G_T.
+\label{eq:cable_temperature}
+\end{equation}
+
+The cable temperature modified the stay prestress through
+Eq.~\eqref{eq:cable_prestress}. The uniform-temperature and deck
+temperature-difference proxies were also provided to the inverse model as
+nuisance variables. Full thermoelastic
+expansion of the deck and pylons and curvature induced directly by the deck
+temperature difference were not activated in the current numerical benchmark.
+
+\subsection{Structural verification and multi-fidelity hierarchy}
+\label{subsec:verification}
+
+\subsubsection{Component and system-level verification}
+
+Structural verification was completed before generating the final learning
+dataset. Four elementary OpenSees benchmarks were first evaluated:
+cantilever-tip displacement, axial shortening of a column, elongation of a
+truss and displacement of an elastic support. Numerical predictions were
+compared with their analytical solutions, and the maximum admissible relative
+error was $5\times10^{-5}$.
+
+At bridge level, the following checks were executed automatically:
+
+\begin{enumerate}
+    \item equality between total vertical reaction and the permanent-load
+          ledger;
+    \item absence of spurious horizontal reaction under symmetric gravity
+          loading;
+    \item left--right symmetry of deck displacements and cable forces;
+    \item positivity and ordering of the extracted natural frequencies;
+    \item convergence of the service displacement under mesh refinement;
+    \item convergence of the first six modal frequencies;
+    \item classification of vertical, lateral and torsional modes; and
+    \item verification that the stay cables remained in an admissible
+          tensile-force range.
+\end{enumerate}
+
+The relative change between two discretizations $h_a$ and $h_b$ was evaluated
+as
+
+\begin{equation}
+e_{h_a\rightarrow h_b}
+=
+\frac{
+\left|q_{h_a}-q_{h_b}\right|
+}{
+\max\left(\left|q_{h_b}\right|,\varepsilon\right)
+},
+\label{eq:mesh_error}
+\end{equation}
+
+where $q$ denotes the selected displacement or frequency and
+$\varepsilon$ avoids division by zero. Deck station sizes of $20$, $10$ and
+$5\,\mathrm{m}$ were tested. The mesh was accepted when the displacement
+change was below $3\%$ and the maximum change of the first six frequencies
+between the $10$ and $5\,\mathrm{m}$ meshes was below $5\%$. The
+$10\,\mathrm{m}$ model was retained as the medium-fidelity production model,
+while the $5\,\mathrm{m}$ model was used for high-fidelity anchors.
+
+\subsubsection{Definition of the fidelity levels}
+
+Table~\ref{tab:fidelity_levels} summarizes the three model levels. The
+fidelity classification refers to the structural idealization and not only
+to the number of finite elements.
+
+\begin{table}[!htbp]
+\centering
+\caption{Definition of the low-, medium- and high-fidelity models.}
+\label{tab:fidelity_levels}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.11\textwidth}p{0.12\textwidth}XXX@{}}
+\toprule
+Level & Deck spacing & Stay representation & Initial service state & Supports and intended use \\
+\midrule
+LF
+& $20\,\mathrm{m}$
+& Elastic corotational truss; equivalent nodal prestress
+& Single-step elastic service solution
+& Fixed pylon bases; rapid screening and preliminary response estimation \\
+
+MF
+& $10\,\mathrm{m}$
+& Elastic corotational truss; equivalent nodal prestress
+& Verified gravity and prestress state
+& Fixed pylon bases; principal dataset generator \\
+
+HF
+& $5\,\mathrm{m}$
+& Tension-only corotational truss, Ernst-equivalent modulus and initial-strain prestress
+& Form-found state followed by staged permanent loading
+& Flexible pylon foundations; selective multi-fidelity anchors \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the HF model, the effective cable modulus was corrected for sag using an
+Ernst-type approximation, a standard engineering correction for the apparent
+axial stiffness of inclined sagged cables \cite{Ernst1965CableSag,Irvine1981CableStructures},
+
+\begin{equation}
+E_{\mathrm{eff},c}
+=
+\frac{E_c}{
+1+
+\dfrac{
+\gamma_c^2 H_c^2 E_c
+}{
+12\sigma_{0,c}^{3}
+}
+},
+\label{eq:ernst}
+\end{equation}
+
+where $\gamma_c$ is the cable unit weight per unit volume and $H_c$ is its
+horizontal projection. The resulting modulus was limited to the interval
+$[0.35E_c,E_c]$. Tension-only behaviour was implemented using an elastic
+gap material wrapped by an initial-strain material.
+
+The initial strain of every HF cable was obtained through an iterative
+form-finding procedure. At iteration $r$,
+
+\begin{equation}
+\varepsilon_{0,c}^{\,r+1}
+=
+\operatorname{clip}
+\left[
+\varepsilon_{0,c}^{\,r}
++
+\operatorname{clip}
+\left(
+0.65
+\frac{
+N_{c}^{\mathrm{target}}-N_{c}^{\,r}
+}{
+E_{\mathrm{eff},c}A_c
+},
+-10^{-3},
+10^{-3}
+\right),
+10^{-4},
+1.2\times10^{-2}
+\right].
+\label{eq:form_finding}
+\end{equation}
+
+The process stopped when the maximum relative cable-force error was below
+$5\%$ or after 15 iterations. Following form finding, permanent loads were
+applied in two increments, corresponding to $40\%$ and $60\%$ of the total
+dead load, while the calibrated initial strains remained active.
+
+The production HF model used one corotational truss per stay and represented
+sag through Eq.~\eqref{eq:ernst}. A four-segment sagged cable model was
+evaluated only as a selective sensitivity check and was not used to generate
+the main learning dataset.
+
+\FloatBarrier
+
+\subsection{Scenario generation and data partitioning}
+\label{subsec:scenario_generation}
+
+\subsubsection{Controlled pilot}
+
+An initial pilot was conducted using 64 scenarios balanced among classes
+D0--D7. D0 represented the intact state; D1 and D2 represented cable area and
+prestress loss, respectively; D3 combined both mechanisms in the same cable;
+D4 introduced damage in two stays; D5 represented deck stiffness loss; D6
+represented bearing stiffness loss; and D7 combined pylon and bearing
+degradation.
+
+The pilot used 21 vehicle positions, the three traffic lanes, sparse sensing,
+Gaussian noise and sensor dropout. Its purpose was to verify the data pipeline,
+establish the first reconstruction and damage metrics and confirm that
+complete physical scenarios, rather than individual time samples, were
+assigned to the data partitions.
+
+\subsubsection{Final inverse benchmark}
+
+The final benchmark replaced the broad D0--D7 labels by a parameter-level
+description. The damage vector was
+
+\begin{equation}
+\boldsymbol{\theta}_{d}
+=
+\left[
+\mathbf{d}_{A},
+\mathbf{d}_{P},
+\mathbf{d}_{D},
+\mathbf{d}_{Y},
+d_b
+\right]
+\in\mathbb{R}^{26},
+\label{eq:damage_vector}
+\end{equation}
+
+where $\mathbf{d}_{A}\in\mathbb{R}^{8}$ and
+$\mathbf{d}_{P}\in\mathbb{R}^{8}$ denote area and prestress loss in eight
+diagnostic stays, $\mathbf{d}_{D}\in\mathbb{R}^{5}$ denotes the deck-zone
+losses, $\mathbf{d}_{Y}\in\mathbb{R}^{4}$ denotes the pylon-zone losses and
+$d_b$ denotes bearing stiffness loss. Damage presence was defined using a
+$5\%$ threshold.
+
+The eight cable targets were distributed symmetrically between both pylons
+and included near-pylon, intermediate and remote deck anchorages:
+\texttt{C\_P1\_L\_020}, \texttt{C\_P1\_R\_080},
+\texttt{C\_P1\_L\_160}, \texttt{C\_P1\_R\_200},
+\texttt{C\_P2\_L\_200}, \texttt{C\_P2\_R\_240},
+\texttt{C\_P2\_L\_320} and \texttt{C\_P2\_R\_380}. Thus, the inverse model
+identifies cable area and prestress loss within a predefined diagnostic
+subset of eight stays out of the 36 physical stays in the bridge. This subset
+was selected to span both pylons, both cable planes and several longitudinal
+lever arms while keeping the inverse target dimension compatible with the
+available simulated dataset. The
+nuisance vector was
+
+\begin{equation}
+\boldsymbol{\eta}
+=
+[\lambda_P,T_u,G_T] ,
+\label{eq:nuisance_vector}
+\end{equation}
+
+where $\lambda_P$ is the vehicle-load scale, $T_u$ is uniform temperature and
+$G_T$ is the deck temperature-difference proxy.
+
+For each scenario, traffic and environmental variables were sampled as
+follows:
+
+\begin{equation}
+\begin{split}
+v &\sim \mathcal{U}(8,30)\;\mathrm{m/s},\\
+\lambda_P &\in[0.70,1.30],\\
+T_u &\in[-20,42]\,^{\circ}\mathrm{C},\\
+G_T &\in[-14,14]\,^{\circ}\mathrm{C},\\
+\mathrm{SNR} &\sim \mathcal{U}(30,48)\;\mathrm{dB},\\
+p_{\mathrm{drop}} &\sim \mathcal{U}(0,0.10).
+\end{split}
+\label{eq:scenario_ranges}
+\end{equation}
+
+The final balanced dataset contained 408 MF records and 16 corresponding HF
+anchors, resulting in 424 records. Before HF replication, the campaign included
+208 single-parameter damage scenarios, 64 intact scenarios with varying
+nuisance conditions, 64 multi-parameter scenarios and 72 additional
+bearing-focused cases. Single non-bearing damage severities were sampled mainly
+between $6\%$ and $28\%$, while bearing losses ranged up to $82\%$. The neural
+outputs were bounded at $35\%$ for cable, deck and pylon parameters and at
+$85\%$ for bearing loss.
+
+Every damaged record was paired with an intact reference generated using the
+same vehicle position, speed, lane, load factor, temperature and fidelity. The
+primary benchmark used a clean intact reference so that the inverse models were
+trained on controlled damaged-minus-intact features. A second audit then replayed
+the same sensor-noise and dropout model on the intact reference channels before
+differencing. This separates the main inverse-identification comparison from the
+question of how sensitive the method is to a noisy healthy baseline.
+
+Data were divided at complete-scenario level. No response positions from the
+same physical scenario were shared among partitions. HF repetitions remained in
+the same partition as their MF counterpart. Tables~\ref{tab:dataset_splits} and
+\ref{tab:mechanism_split_counts} give the final distribution. The held-out
+partition contains positive examples from all five mechanism families, including
+area, prestress, deck, pylon and bearing-stiffness loss.
+
+\input{tables/tab03_dataset_splits.tex}
+
+\input{tables/tab04_mechanism_split_counts.tex}
+
+Figure~\ref{fig:dataset_composition} complements Tables~\ref{tab:dataset_splits}
+and \ref{tab:mechanism_split_counts} by showing how the final benchmark combines
+intact, single-damage, multi-damage and bearing-focused cases. The
+bearing-focused enrichment was kept explicit because support-system stiffness
+loss was one of the least observable mechanisms in the preliminary experiments.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig03_dataset_composition.pdf}
+\caption{Composition of the final paired intact--damaged dataset and
+scenario-wise data partition used for training, validation, test and held-out
+evaluation.}
+\label{fig:dataset_composition}
+\end{figure}
+
+The training set was used to estimate all network parameters and data
+normalization statistics. Validation data were used for threshold calibration
+and model-selection decisions. The test partition was retained for controlled
+development checks, and the final 45-record held-out evaluation set was used
+for the reported ranking and robustness audits. It is treated as a numerical
+held-out set rather than as field validation.
+
+\FloatBarrier
+
+\subsection{Sensor sensitivity and parameter identifiability}
+\label{subsec:identifiability}
+
+A sensitivity analysis was conducted before training the final inverse model
+to determine whether the selected sensors could distinguish cable area loss
+from prestress loss. The analysis combined finite-difference response
+signatures, normalized sensitivity scores and a greedy D-optimal sensor
+selection criterion, following the general principles of sensitivity analysis
+and optimal experimental design
+\cite{Sobol2001GlobalSensitivity,Fedorov1972OptimalDesign,Pukelsheim2006OptimalDesign}.
+Deterministic intact and damaged responses were generated for three lanes,
+21 vehicle positions and area/prestress losses of $5\%$, $10\%$ and $20\%$.
+No random noise was added during these simulations; however, the response
+differences were normalized by an equivalent $40\,\mathrm{dB}$ noise level.
+
+For parameter $\theta_j$, the normalized sensitivity signature was
+
+\begin{equation}
+\mathbf{s}_j(\delta_j)
+=
+\frac{
+\mathbf{y}(\boldsymbol{\theta}_0+\delta_j\mathbf{e}_j)
+-
+\mathbf{y}(\boldsymbol{\theta}_0)
+}{
+\delta_j\boldsymbol{\sigma}_{n}
+},
+\label{eq:sensitivity_signature}
+\end{equation}
+
+where division by $\boldsymbol{\sigma}_{n}$ is performed component-wise.
+Sensitivity signatures were stacked across sensors, vehicle positions and
+lanes to form the weighted Jacobian
+
+\begin{equation}
+\mathbf{J}_{w}
+=
+[\mathbf{s}_1,\mathbf{s}_2,\ldots,\mathbf{s}_{n_\theta}].
+\label{eq:weighted_jacobian}
+\end{equation}
+
+The similarity between two physical parameters was measured by
+
+\begin{equation}
+\rho_{ij}
+=
+\frac{
+\mathbf{s}_i^{\mathsf{T}}\mathbf{s}_j
+}{
+\|\mathbf{s}_i\|_2\|\mathbf{s}_j\|_2
+}.
+\label{eq:signature_cosine}
+\end{equation}
+
+An area/prestress pair was marked as potentially indistinguishable when
+$|\rho_{ij}|\geq0.95$ or when the root-mean-square separation between their
+unit signatures was below two noise standard deviations.
+
+The information contribution of sensor $m$ was calculated from the rows of
+$\mathbf{J}_w$ associated with that channel,
+
+\begin{equation}
+I_m
+=
+\left\|
+\mathbf{J}_{w,m}
+\right\|_{\mathrm{F}}^{2}.
+\label{eq:fisher_sensor_score}
+\end{equation}
+
+A greedy D-optimal procedure was also applied. At every iteration, the sensor
+that maximized
+
+\begin{equation}
+\log\det
+\left(
+\mathbf{J}_{S}^{\mathsf{T}}\mathbf{J}_{S}
++
+10^{-8}\mathbf{I}
+\right)
+\label{eq:doptimal}
+\end{equation}
+
+was added to the selected set. A mechanism was regarded as detectable when
+the root-mean-square normalized response change exceeded three noise standard
+deviations.
+
+Four layouts were evaluated sequentially: a 12-channel base layout, a
+24-channel stay-dense layout, a 35-channel hybrid layout combining local and
+global responses, and the 51-channel bearing-support layout. The first three
+layouts were selected from sensitivity and validation evidence. The final
+support-region enrichment was then checked in a single-seed held-out
+development ablation, so the resulting split is not treated as untouched
+external evidence.
+
+\subsection{Pairwise features and reduced-order response representation}
+\label{subsec:features_rom}
+
+For each sensor $s$, a robust scale was calculated from the intact reference,
+
+\begin{equation}
+c_s
+=
+\max
+\left[
+\operatorname{std}(y_s^{0}),
+\;
+0.05\max_k|y_{k,s}^{0}|
+\right].
+\label{eq:sensor_scale}
+\end{equation}
+
+At vehicle position $k$, the input feature vector contained four
+representations of every sensor channel:
+
+\begin{equation}
+\mathbf{z}_k
+=
+\left[
+\frac{\mathbf{y}_k-\mathbf{y}^{0}_k}{\mathbf{c}},
+\;
+\frac{\mathbf{y}_k-\mathbf{y}^{0}_k}
+     {|\mathbf{y}^{0}_k|+\mathbf{c}},
+\;
+\frac{\mathbf{y}_k}{\mathbf{c}},
+\;
+\frac{\mathbf{y}^{0}_k}{\mathbf{c}},
+\;
+\bar{t}_k,\bar{x}_k,
+\frac{v}{30},
+\ell,
+f
+\right],
+\label{eq:sequence_features}
+\end{equation}
+
+where $\ell\in\{-1,0,1\}$ denotes the lane, $f=0$ or $1$ denotes MF or HF,
+and bars indicate normalized time and vehicle position. With 51 sensors, the
+input to the sequence model had dimensions
+
+\begin{equation}
+\mathbf{Z}\in\mathbb{R}^{9\times209},
+\qquad
+209=4(51)+2+3.
+\end{equation}
+
+Feature means and standard deviations were estimated exclusively from the
+training set and then applied unchanged to validation, test and held-out data.
+
+The target displacement field comprised vertical deck displacements on a
+common $10\,\mathrm{m}$ grid. This produced 41 spatial positions for each of
+the nine vehicle locations. The damaged-minus-intact vertical deck-displacement field was
+flattened into a $369$-component vector and represented using proper
+orthogonal decomposition \cite{Sirovich1987POD}:
+
+\begin{equation}
+\Delta\mathbf{u}_i
+\approx
+\overline{\Delta\mathbf{u}}
++
+\mathbf{\Phi}_r\mathbf{q}_i ,
+\label{eq:pod}
+\end{equation}
+
+where $\mathbf{\Phi}_r$ contains the first $r=10$ right-singular vectors
+calculated from training data only. The final reconstructed vertical
+deck-response field was
+
+\begin{equation}
+\widehat{\mathbf{u}}_i
+=
+\mathbf{u}^{0}_i
++
+\overline{\Delta\mathbf{u}}
++
+\mathbf{\Phi}_r\widehat{\mathbf{q}}_i .
+\label{eq:field_reconstruction}
+\end{equation}
+
+\subsection{Inverse neural models}
+\label{subsec:inverse_models}
+
+To avoid ambiguity between data-driven and weakly physics-informed attention models,
+the following nomenclature is used throughout the remainder of the paper. The
+\emph{supervised Transformer} (ST) is a purely data-driven sequence baseline
+trained for inverse damage localization and severity regression. The
+\emph{multi-fidelity PINN} (MF-PINN) denotes the physics-regularized neural
+model that uses POD reconstruction, bounded structural parameters, nuisance
+heads and HF anchors. The \emph{hard PI-MF-T} is a single
+Transformer encoder trained with the full physics-regularized loss for both
+localization and unmeasured vertical deck-response reconstruction. The proposed
+method is the weakly physics-informed late-fusion multi-fidelity Transformer
+(PI-MF-T), a late-fusion model that uses ST for damage localization and the
+physics-guided branch for POD deck-response reconstruction and nuisance
+estimation. Therefore, rows
+labelled ST in the results are baselines, whereas PI-MF-T is the
+final diagnostic model proposed in this study.
+
+\subsubsection{Pilot ROM--PINN}
+
+A preliminary ROM--PINN was used to verify the complete training pipeline.
+It employed a rank-six POD representation and a four-layer multilayer
+perceptron with 96 neurons per hidden layer and hyperbolic-tangent
+activation. Its loss combined reconstruction error with a reduced oscillator
+residual,
+
+\begin{equation}
+\mathcal{L}_{\mathrm{pilot}}
+=
+\mathcal{L}_{\mathrm{data}}
++
+10^{-4}
+\left\|
+\ddot{\mathbf{q}}
++
+2\mathbf{\Xi}\mathbf{\Omega}\dot{\mathbf{q}}
++
+\mathbf{\Omega}^{2}\mathbf{q}
+-
+\mathbf{f}_{r}
+\right\|_2^2 .
+\label{eq:pilot_pinn}
+\end{equation}
+
+This pilot was used as an implementation check and not as the final proposed
+diagnostic model.
+
+\subsubsection{Physics-informed Transformer branch}
+
+The final sequence encoder projected each $209$-component input vector into
+a latent dimension of 160. A learnable classification token and learnable
+positional embeddings were added before three pre-normalized Transformer
+encoder layers \cite{Vaswani2017Attention,Ba2016LayerNorm}. Each layer used
+four attention heads, a feed-forward dimension of 480, GELU activation
+\cite{Hendrycks2016GELU} and a dropout probability of 0.10.
+
+The global representation was obtained from a weighted combination of the
+classification token and the mean sequence embedding,
+
+\begin{equation}
+\mathbf{h}
+=
+\operatorname{LayerNorm}
+\left[
+0.65\mathbf{h}_{\mathrm{CLS}}
++
+0.35
+\left(
+\frac{1}{n_t}
+\sum_{k=1}^{n_t}\mathbf{h}_k
+\right)
+\right].
+\label{eq:transformer_pooling}
+\end{equation}
+
+Five mechanism-specific branches were connected to $\mathbf{h}$:
+cable area loss, cable prestress loss, deck damage, pylon damage and bearing
+damage. Each branch contained 96 hidden neurons, layer normalization, SiLU
+activation and dropout. Separate output heads estimated damage-existence
+logits and continuous severity. Additional heads estimated the three nuisance
+variables and the ten POD coefficients.
+
+The predicted severity of parameter $j$ was bounded as
+
+\begin{equation}
+\widehat{d}_j
+=
+d_j^{\max}
+\operatorname{sigmoid}(r_j),
+\label{eq:bounded_damage}
+\end{equation}
+
+with $d_j^{\max}=0.35$ for cable, deck and pylon parameters and
+$d_b^{\max}=0.85$ for bearing loss.
+
+In contrast to a classical strong-form PINN, the physics-guided Transformer branch did not
+evaluate a continuum differential-equation residual by automatic
+differentiation. Physics entered through the verified FE data, HF anchors,
+POD deck-response constraint, bounded physical parameters and mechanism-consistency
+regularizers. The branch is therefore more precisely interpreted as a
+weakly physics-informed Transformer component of PI-MF-T.
+
+The principal supervised loss was
+
+\begin{equation}
+\mathcal{L}_{\mathrm{base}}
+=
+1.35\mathcal{L}_{\mathrm{cls}}
++
+3.90\mathcal{L}_{d}
++
+0.80\mathcal{L}_{q}
++
+0.18\mathcal{L}_{\eta},
+\label{eq:base_loss}
+\end{equation}
+
+where $\mathcal{L}_{\mathrm{cls}}$ is focal binary cross-entropy
+\cite{Lin2017FocalLoss} with
+$\alpha=0.70$ and $\gamma=2.0$, $\mathcal{L}_{d}$ is a weighted absolute
+severity error, $\mathcal{L}_{q}$ is the POD-coordinate mean-square error
+and $\mathcal{L}_{\eta}$ is the nuisance-variable mean-square error.
+
+Positive severity errors were weighted by 11 for cable parameters, 13 for
+deck parameters, 14 for pylon parameters and 34 for bearing loss. HF records
+received a sample weight of 2.3, bearing-positive records a factor of 1.9 and
+multi-damage cases a factor of 1.15.
+
+The physics-regularized loss was
+
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\mathrm{PIT}}
+={}&
+\mathcal{L}_{\mathrm{base}}
++
+0.12\mathcal{L}_{\mathrm{neg}}
++
+0.26\mathcal{L}_{\mathrm{excl}}
++
+0.34\mathcal{L}_{0} \\
+&+
+0.08\mathcal{L}_{\mathrm{gate}}
++
+0.05\mathcal{L}_{\mathrm{bound}},
+\end{split}
+\label{eq:pit_loss}
+\end{equation}
+
+where $\mathcal{L}_{\mathrm{neg}}$ penalizes non-zero severity in undamaged
+parameters, $\mathcal{L}_{0}$ suppresses false alarms in intact scenarios,
+and $\mathcal{L}_{\mathrm{gate}}$ penalizes large severity associated with
+low physical presence. The term $\mathcal{L}_{\mathrm{bound}}$ checks
+consistency with the prescribed parameter bounds.
+
+The same-cable exclusion term was
+
+\begin{equation}
+\mathcal{L}_{\mathrm{excl}}
+=
+\frac{1}{Nn_c}
+\sum_{i=1}^{N}
+\sum_{c=1}^{n_c}
+p_{A,c}^{(i)}
+p_{P,c}^{(i)}
+\left[
+1-y_{A,c}^{(i)}y_{P,c}^{(i)}
+\right],
+\label{eq:same_cable_exclusion}
+\end{equation}
+
+which discourages simultaneous area-loss and prestress-loss predictions for
+the same cable unless both mechanisms are present in the ground truth.
+
+\subsubsection{Late-fusion diagnostic model}
+
+The final PI-MF-T used two parallel branches trained with the same
+data partition and seed. ST provided the
+damage-presence probabilities and severity estimates, while the
+physics-guided Transformer branch supplied the POD coordinates and nuisance
+variables:
+
+\begin{equation}
+\begin{split}
+\widehat{\boldsymbol{\theta}}_{d},
+\widehat{\mathbf{p}}
+&=
+\mathcal{T}_{\mathrm{sup}}(\mathbf{Z}),\\
+\widehat{\mathbf{q}},
+\widehat{\boldsymbol{\eta}}
+&=
+\mathcal{T}_{\mathrm{phys}}(\mathbf{Z}).
+\end{split}
+\label{eq:late_fusion}
+\end{equation}
+
+Thus, the damage-localization task was assigned to the branch with the
+strongest supervised discrimination, whereas reconstruction of the unmeasured
+vertical deck-response field and estimation of nuisance variables were assigned
+to the branch constrained by multi-fidelity and reduced-order physics.
+Consequently, equality between PI-MF-T and ST in localization metrics is an
+architectural consequence of late fusion, not independent evidence that the
+physics-guided branch improves damage localization.
+
+\subsubsection{Training and decision thresholds}
+
+The physics-guided Transformer branch was trained for 80 epochs using AdamW
+\cite{Kingma2015Adam,Loshchilov2019AdamW},
+a batch size of 48, an initial learning rate of
+$5.5\times10^{-4}$ and a weight-decay coefficient of
+$2.0\times10^{-5}$. A cosine-annealing scheduler reduced the learning rate to
+$20\%$ of its initial value. Gradient norms were limited to 4.0.
+
+For parameter $j$, the diagnostic score was
+
+\begin{equation}
+s_j
+=
+p_j
+\frac{\widehat{d}_j}{d_j^{\max}}.
+\label{eq:damage_score}
+\end{equation}
+
+Parameter-specific thresholds were calibrated using validation data over the
+range $0.02$--$0.90$. The selected threshold maximized validation F1 while
+penalizing false-positive rates above 0.035. A second validation-derived gate
+was applied to the maximum scenario score. A parameter was finally declared
+damaged only when
+
+\begin{equation}
+s_j\geq\tau_j,
+\qquad
+\max_l s_l\geq\tau_{\mathrm{scenario}},
+\qquad
+\widehat{d}_j\geq0.035.
+\label{eq:decision_rule}
+\end{equation}
+
+Thresholds were frozen before evaluation of the test and held-out partitions.
+
+\subsection{External Z24 dynamic-data assimilation check}
+\label{subsec:z24_method}
+
+An additional external check was conducted with processed acceleration records
+from the Z24 bridge benchmark \cite{Maeck2001Z24Damage,Peeters2001Z24Environmental}.
+This check was not used to validate the cable-stayed-bridge damage parameters,
+because Z24 is a post-tensioned concrete bridge rather than a cable-stayed
+system. Its purpose was narrower: to test whether the same learning workflow can
+ingest experimental dynamic signals when the healthy baseline is a measured
+reference bank rather than a mathematically controlled intact response.
+
+The processed dataset contained 1530 records arranged as 17 labelled structural
+states, nine measurement setups and ten time segments per state. Each record
+contained 27 acceleration channels with 6000 samples. For each channel, compact
+dynamic features were extracted in the time and normalized-frequency domains:
+standard deviation, RMS value, peak amplitude, crest factor, 12 normalized
+spectral-band energies, spectral centroid, bandwidth, entropy and dominant
+frequency index. Ten sparse input channels were selected using a stride of three
+along the sensor list; the remaining 17 channels were reserved for
+hidden-sensor reconstruction.
+
+The main experimental split was segment-based: segments 0--5 were used for
+training, segment 6 for validation, segment 7 for test and segments 8--9 for
+held-out evaluation. Thus, all measurement setups were represented in each
+partition, but no held-out time segment appeared in training. A second
+setup-held-out split was retained as a stricter stress test. The healthy
+reference was defined statistically. For every record, the nearest healthy
+training record was selected in the sparse dynamic-feature space, giving a
+measured reference $\mathbf{x}^{h(i)}$ rather than an exact paired intact vector.
+The PI-MF-T-lite input concatenated absolute sparse features, the difference
+$\mathbf{x}^{(i)}-\mathbf{x}^{h(i)}$ and its absolute value. A supervised
+Transformer baseline used only the absolute sparse features. The PI-MF-T-lite
+branch additionally reconstructed hidden-channel dynamic features through a PCA
+reduced basis fitted on the training set. Here, ``lite'' denotes the reduced
+Z24 audit architecture: a two-layer Transformer encoder with 96 hidden
+features and four attention heads, binary and 17-state classification heads,
+and a PCA-coordinate reconstruction head. Unlike the full PI-MF-T used for the
+cable-stayed bridge, it omits bridge-specific damage/severity heads, LF/MF/HF
+finite-element anchors, cable/support consistency losses and the vertical
+deck-response POD target. The external check was repeated for 10 paired random
+seeds using the same validation thresholding rule.
+
+\subsection{Baselines, ablations and evaluation metrics}
+\label{subsec:evaluation}
+
+The proposed method was compared using exactly the same scenarios, sensor
+data, partitions and random seeds against:
+
+\begin{enumerate}
+    \item a PCA--ridge linearized response-updating model
+          \cite{Pearson1901PCA,Hoerl1970Ridge};
+    \item an inverse Ensemble Kalman method using a ridge forward operator
+          \cite{Kalman1960Filter,Evensen2003EnKF};
+    \item a supervised multilayer perceptron;
+    \item a bidirectional LSTM \cite{Hochreiter1997LSTM};
+    \item ST, the supervised Transformer baseline \cite{Vaswani2017Attention};
+    \item POD combined with Gaussian-process regression
+          \cite{Sirovich1987POD,Rasmussen2006GP};
+    \item MF-PINN, the complete pairwise specialist PINN;
+    \item a model without physics regularization;
+    \item a model trained without HF anchors;
+    \item a model without nuisance-temperature estimation; and
+    \item a model without cable-force sensors.
+\end{enumerate}
+
+The ablation labels refer to model-family ablations retrained under the same
+protocol, not to surgical removal of one loss term while freezing all other
+branches. In particular, localization metrics can change in no-physics,
+no-HF-anchor or no-sensor variants because their localization branches were
+also retrained. Isolated field-branch ablations would require freezing the ST
+localizer and changing only the reconstruction branch; those experiments are
+not part of the current benchmark.
+
+The linearized updating, Ensemble Kalman and Gaussian-process baselines used
+34 principal components of the standardized input. The Ensemble Kalman
+baseline used between 32 and 96 ensemble members and an observation covariance
+of $0.08\mathbf{I}$. The supervised sequence baselines received the same
+$9\times209$ input as the proposed method.
+
+Diagnostic performance was quantified using parameter-level precision,
+recall, F1 and false-positive rate; scenario-level F1 and false-positive rate;
+Top-1 and Top-3 localization hit rates; and mechanism-specific F1 for area,
+prestress, deck, pylon and bearing stiffness loss. Severity was evaluated using the
+mean absolute error over positive cases. Continuous nuisance estimates were
+reported as MAE in their native units for $\lambda_P$, $T_u$ and $G_T$. POD
+coefficient recovery was evaluated with coefficient RMSE and Pearson
+correlation, after transforming the predicted standardized coordinates back to
+the POD-coordinate scale. To diagnose dependence on damage magnitude, the
+parameter-level F1 was also stratified by the maximum true damage in each
+scenario: low ($5$--$10\%$), medium ($10$--$20\%$) and high ($\geq20\%$).
+
+Unless otherwise stated, the reported parameter F1 is a pooled parameter-level
+aggregate over all scenarios and damage parameters. It should therefore be
+read together with mechanism-specific metrics when interpreting cable,
+bearing, deck or pylon behaviour.
+
+Vertical deck-response field reconstruction was evaluated as
+
+\begin{equation}
+\operatorname{MAE}_{u}
+=
+\frac{1}{N_u}
+\sum_{i=1}^{N_u}
+\left|
+\widehat{u}_i-u_i
+\right|,
+\label{eq:field_mae}
+\end{equation}
+
+and
+
+\begin{equation}
+\operatorname{RMSE}_{u}
+=
+\sqrt{
+\frac{1}{N_u}
+\sum_{i=1}^{N_u}
+\left(
+\widehat{u}_i-u_i
+\right)^2
+}.
+\label{eq:field_rmse}
+\end{equation}
+
+Errors were reported in millimetres. Computational time included model
+training and inference for all records associated with a given seed and
+method.
+
+\subsection{Statistical analysis and reproducibility}
+\label{subsec:statistics}
+
+Thirty paired runs were conducted for every final model. The seeds were
+defined as
+
+\begin{equation}
+s_r=20260624+101r,
+\qquad
+r=0,\ldots,29.
+\label{eq:seed_sequence}
+\end{equation}
+
+Because all methods used the same seed and data realization in run $r$,
+method comparisons were paired. For each metric, the mean, standard deviation
+and $95\%$ confidence interval based on the Student-$t$ distribution were
+calculated. Differences between the proposed method and each comparator were
+evaluated using both a paired $t$-test and a paired Wilcoxon signed-rank test.
+These intervals and tests quantify variability across training
+initializations and stochastic data realizations on a fixed scenario
+partition. They should not be interpreted as confidence intervals over 30
+independent bridge experiments or over independent structural populations.
+The standardized paired effect size was
+
+\begin{equation}
+d_z
+=
+\frac{
+\overline{\Delta m}
+}{
+s_{\Delta m}
+},
+\label{eq:cohen_dz}
+\end{equation}
+
+where $\Delta m$ is the paired metric difference. Statistical interpretation
+was based jointly on the confidence interval, paired tests and effect size
+rather than on a single $p$-value.
+
+All data-processing statistics, including sensor scaling, feature
+standardization, POD basis vectors and nuisance-variable normalization, were
+estimated from training data only. Every execution saved the seed, scenario
+manifest, data partition, fidelity label, network configuration, calibrated
+thresholds, predictions, aggregate metrics and execution time. The complete
+pipeline was controlled through a single command-line interface, allowing the
+numerical experiments to be regenerated from the stored configuration and
+manifest.
+
+Finally, except for the limited Z24 dynamic-data audit, the methodological
+conclusions are restricted to the simulated cable-stayed bridge and to the
+considered damage parameterization. Generalization to field data will require
+calibration against measured modal and static responses, modelling of sensor
+bias and correlated environmental effects, and validation using experimentally
+introduced or naturally occurring structural damage.
+
+\section{Results}
+\label{sec:results}
+
+The results follow the stage map introduced in Table~\ref{tab:stage_map}.
+Stages 2--5 establish that the structural model, sensors and fidelity hierarchy
+are credible enough for inverse identification. Stage 6 reports the successive
+inverse-model iterations. Stage 7 compares baselines and ablations over paired
+random seeds, and Stage 8 evaluates the PI-MF-T family on the balanced held-out
+partition and the noisy-reference audit. Stage 9 is reported separately as the
+external Z24 dynamic-data assimilation check.
+
+\subsection{Structural verification of the medium-fidelity bridge}
+\label{subsec:results_verification}
+
+The verification campaign produced eight passing checks, two warnings and no
+failed checks. Table~\ref{tab:verification_results} summarizes the principal
+items. The closed-form component benchmarks were essentially exact at the
+scale of floating-point arithmetic: the maximum relative error among the
+cantilever, axial member, truss and elastic-support tests was
+$2.19\times10^{-16}$, well below the prescribed tolerance
+$5\times10^{-5}$. At system level, the total permanent-load ledger was
+$171947.78\,\mathrm{kN}$ and the summed vertical reaction differed from this
+value by only $1.69\times10^{-16}$ in relative terms. The horizontal reaction
+under symmetric gravity loading was also negligible, with a relative value of
+$7.28\times10^{-18}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Structural verification summary for the medium-fidelity bridge model.}
+\label{tab:verification_results}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}p{0.10\textwidth}p{0.17\textwidth}X@{}}
+\toprule
+Check & Status & Metric & Interpretation \\
+\midrule
+Closed-form components & PASS & $2.19\times10^{-16}$ & beam, truss and bearing benchmarks \\
+Dead-load reactions & PASS & $1.69\times10^{-16}$ & global vertical equilibrium \\
+Service symmetry & PASS & $2.19\times10^{-16}$ & left--right deck response \\
+Mesh convergence & PASS & $2.14\times10^{-3}$ & service displacement, 10 m to 5 m \\
+Modal convergence & PASS & $6.09\times10^{-3}$ & first six modal frequencies \\
+Mode classification & PASS & 1.00 & vertical, lateral and torsional families \\
+Cable service checks & WARN & 0.0566 & force symmetry passed; nominal force scale warning \\
+Mass/cost/carbon ledger & WARN & $6.77\times10^{-16}$ & balanced ledger; section-weight proxy warning \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:verification} visualizes the same verification campaign. The
+purpose of this plot is not to add a new metric, but to make visible the
+relative margins between the achieved errors and the acceptance thresholds.
+The equilibrium and symmetry errors are several orders of magnitude below
+their tolerances, while mesh and modal convergence remain comfortably below
+the adopted engineering limits.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig04_structural_verification.pdf}
+\caption{Structural verification results for the medium-fidelity bridge
+model, including equilibrium, symmetry, component benchmarks and
+mesh/modal-convergence checks.}
+\label{fig:verification}
+\end{figure}
+
+The service-state symmetry check gave a maximum relative left--right vertical
+deck-displacement difference of $2.19\times10^{-16}$ and a maximum
+centerline lateral drift of $1.81\times10^{-18}\,\mathrm{m}$ under symmetric
+permanent load. The maximum gravity-induced deck displacement in the
+medium-fidelity service state was approximately $47.9\,\mathrm{mm}$, which
+establishes a physically interpretable response scale for the subsequent
+moving-load simulations and reconstruction errors.
+
+Mesh refinement from a 20 m to a 10 m deck grid changed the midspan
+service displacement by $0.87\%$, and refinement from 10 m to 5 m changed it
+by $0.21\%$. The first natural frequency remained essentially unchanged:
+$0.86645$, $0.86647$ and $0.86646\,\mathrm{Hz}$ for the 20, 10 and 5 m
+models, respectively. The first six modal frequencies changed by at most
+$0.61\%$ between the 10 and 5 m meshes. These results support the use of the
+10 m discretization as the production MF model and the 5 m discretization as
+a selective HF anchor model.
+
+The two warnings did not indicate equilibrium or convergence failure. The
+mass, cost and carbon ledger was internally balanced, but at least one
+section-weight entry differed materially from the value implied by area times
+material density. This is acceptable for the present benchmark because those
+weights are treated as transparent modelling inputs rather than as final
+quantity-estimating data. The cable-force warning is more important for the
+inverse problem because cable area loss and prestress loss are explicit target
+parameters. Table~\ref{tab:cable_force_audit} and
+Fig.~\ref{fig:cable_force_audit} therefore compare the target service force,
+the MF equivalent-prestress force scale and the form-found HF force scale for
+every stay. The MF state preserves symmetry but produces axial-force magnitudes
+well below the target scale; the median MF/target ratio is 0.146. The HF
+form-found state recovers the target force scale much more closely, with
+HF/target ratios between 0.954 and 1.043. Consequently, MF is used as the
+controlled production generator, whereas the cable-prestress interpretation is
+anchored by the HF form-finding procedure.
+
+\input{tables/tab11_cable_force_audit.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{fig15_cable_force_audit.pdf}
+\caption{Cable-by-cable axial-force scale audit. Ratios use axial-force
+magnitudes; the MF signs depend on element orientation, whereas the comparison
+concerns the force scale relevant to prestress identification.}
+\label{fig:cable_force_audit}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Sensor identifiability and support observability}
+\label{subsec:results_identifiability}
+
+The sensitivity study showed that the inverse problem is strongly affected by
+the sensor layout. Table~\ref{tab:sensor_results} reports the three main
+layouts evaluated before adding support-focused channels. The sparse
+12-channel layout gave a lower identifiability score and left six
+area/prestress signatures classified as potentially confounded. Adding
+dense stay-force measurements removed these six confounded signatures and
+increased the score from 121.64 to 141.13. The hybrid global--local layout,
+which added deck and pylon response channels, gave a similar global score
+of 139.19 and also removed the area/prestress confounding.
+
+\begin{table}[!htbp]
+\centering
+\caption{Sensor-layout alternatives from the identifiability study.}
+\label{tab:sensor_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Xcccc@{}}
+\toprule
+Layout & Channels & Score & Confounded pairs & Mean separation $z$ \\
+\midrule
+Sparse base & 12 & 121.64 & 6 & 222.1 \\
+Stay-force dense & 24 & 141.13 & 0 & 499.0 \\
+Hybrid global--local & 35 & 139.19 & 0 & 414.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:sensor_alternatives} shows the same trend graphically. The
+important point is that the best layout is not simply the one with more
+channels; it is the one that adds measurements aligned with the structural
+mechanism being estimated. Stay-force channels mainly improve cable
+area/prestress separation, whereas support-region channels are needed for
+bearing stiffness.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig05_sensor_alternatives.pdf}
+\caption{Comparison of sensor-layout alternatives used in the
+identifiability study. Higher scores and fewer confounded signatures indicate
+better parameter observability before neural-network training.}
+\label{fig:sensor_alternatives}
+\end{figure}
+
+The correlation structure in Fig.~\ref{fig:identifiability_correlation}
+explains why this design step is necessary. Parameters with highly similar
+normalized response signatures are difficult to distinguish regardless of
+the inverse algorithm. Therefore, the sensor-layout study was used as a
+structural preconditioner for the learning problem, not as a post-hoc
+performance adjustment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig06_identifiability_correlation.pdf}
+\caption{Correlation structure of normalized damage-sensitivity signatures.
+High correlations indicate parameter pairs that are potentially
+indistinguishable under a given sensor configuration.}
+\label{fig:identifiability_correlation}
+\end{figure}
+
+The interpretation is structural rather than purely statistical. Cable area
+loss and prestress loss both alter the axial-force path of a stay, so sparse
+global deck displacements alone do not provide enough independent
+information to separate them reliably. Stay-force channels directly observe
+this axial redistribution and therefore reduce mechanism confounding. The
+hybrid layout complements these local cable measurements with global deck
+and pylon response, which is useful for deck and pylon degradation but does
+not fully resolve support stiffness loss.
+
+This limitation was addressed by adding bearing-region translations and
+rotations, producing the final 51-channel bearing-support layout. In the
+single-seed bearing ablation used to freeze this layout, the held-out
+parameter-level F1 increased from 0.667 for the stay-force dense layout to
+0.706 for the hybrid layout and to 0.750 for the bearing-support layout.
+The corresponding held-out bearing-stiffness-loss F1 reached 0.909 for the
+bearing-support layout. This result supports the final layout as a development
+decision because bearing stiffness loss is not a purely global-response
+problem; it requires local observability near the support region. Since these
+held-out values contributed to the final sensor choice, they are not used here
+as untouched external evidence.
+
+\FloatBarrier
+
+\subsection{High-fidelity variants and multi-fidelity anchors}
+\label{subsec:results_hf}
+
+Table~\ref{tab:hf_results} summarizes the three high-fidelity alternatives
+evaluated before the final inverse experiments. All variants converged in the
+form-finding procedure after 13 iterations, with a maximum relative cable
+force error close to $4.57\%$. The adopted HF baseline combined tension-only
+stays, Ernst-equivalent sag correction, initial-strain prestress, staged
+permanent loading and flexible foundations. It used 273 nodes and 390
+elements and achieved a first frequency of $0.872\,\mathrm{Hz}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{High-fidelity model variants evaluated before the final inverse experiments.}
+\label{tab:hf_results}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}Xcccccc@{}}
+\toprule
+Variant & Nodes & Elements & Cable segments & Sep. ratio & Freq. shift & Score \\
+\midrule
+HF baseline & 273 & 390 & 36  & 0.294 & 0.0\%  & 84.1 \\
+Rigid-base HF & 269 & 386 & 36  & 0.294 & 0.02\% & 82.7 \\
+Four-segment catenary & 381 & 498 & 144 & 0.294 & 37.3\% & 63.8 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:hf_variants} shows why the selected HF model was preferred
+over the segmented catenary alternative. Although the catenary model is
+geometrically richer, it changed the modal character of the bridge in a way
+that was not desired for the main benchmark. The selected HF baseline
+therefore represents a compromise between added cable physics and stable
+global modal behaviour.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig07_hf_variant_comparison.pdf}
+\caption{Comparison of high-fidelity model variants considered before the
+final inverse experiments. The adopted HF baseline balances added cable and
+support physics with stable modal behaviour.}
+\label{fig:hf_variants}
+\end{figure}
+
+The rigid-foundation variant behaved almost identically to the baseline in
+the service and moving-load checks, indicating that foundation flexibility
+was not the dominant source of response variation in this benchmark. The
+four-segment catenary variant increased geometric detail, but it introduced
+a local-mode risk and shifted the first tracked global modal frequency by 37.3\%
+relative to the adopted baseline. For this reason, the segmented catenary
+model was retained only as a selective sensitivity check, whereas the
+Ernst-corrected one-truss-per-stay HF model was used as the production
+multi-fidelity anchor. This choice keeps the HF model physically richer than
+MF while avoiding a modal behaviour that would contaminate the inverse
+benchmark with an unintended change in modal character. Because no external
+modal reference was available, this selection should be interpreted as a
+benchmark-consistency decision. A stricter comparison would include
+mode-shape tracking, for example using modal assurance criterion (MAC), before
+rejecting the segmented catenary option.
+
+\FloatBarrier
+
+\subsection{Progression of inverse-identification capability}
+\label{subsec:results_progression}
+
+The inverse model was not selected in a single step. Table~\ref{tab:stage6_results}
+summarizes Stage 6, from the first ROM--PINN implementation to the
+bearing-support configuration. Stage 6A and Stage 6B reconstructed the
+displacement field poorly and had very weak fine parameter localization on the
+held-out development set. The pairwise specialist formulation in Stage 6C produced a large
+improvement in held-out parameter F1, from 0.085 to 0.716, and reduced the field
+MAE to $0.151\,\mathrm{mm}$. However, it still failed to identify bearing
+stiffness loss. Stage 6D added local support observables and improved held-out bearing-stiffness-loss F1
+to 0.909 while reducing deck-response MAE to approximately $0.038\,\mathrm{mm}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Progression of inverse-identification performance across Stage 6 iterations.}
+\label{tab:stage6_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Xccc@{}}
+\toprule
+Iteration & Param. F1 & B-stiff. F1 & Deck MAE (mm) \\
+\midrule
+Stage 6A initial ROM--PINN & 0.154 & --    & 1.526 \\
+Stage 6B robust PINN & 0.085 & --    & 1.476 \\
+Stage 6C pairwise specialists & 0.716 & 0.000 & 0.151 \\
+Stage 6D bearing-support layout & 0.750 & 0.909 & 0.038 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:stage6_progression} makes the improvement across these
+iterations explicit. The largest jump did not come from increasing network
+size alone, but from changing the experimental representation: paired
+baseline--damage features, specialist heads and sensor placement guided by
+the sensitivity study.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig08_stage6_progression.pdf}
+\caption{Progression of inverse-identification performance across the Stage 6
+iterations. The bearing-support layout resolves the previously weak
+support-system stiffness-loss detection.}
+\label{fig:stage6_progression}
+\end{figure}
+
+This progression supports two methodological conclusions. First, paired
+intact--damaged features and mechanism-specific heads are essential for
+fine localization in this benchmark. Second, no architecture can compensate
+for a physically unobservable damage mechanism: bearing stiffness loss only
+became identifiable after support-region measurements were included.
+
+\FloatBarrier
+
+\subsection{Baseline comparison over 30 paired runs}
+\label{subsec:results_baselines}
+
+Table~\ref{tab:stage7_baselines_generated} reports the Stage 7 comparison on
+the balanced held-out set. The ranking is less concentrated than in the smaller
+development split. MF-PINN without physics reached the highest parameter F1
+among the Stage 7 baselines ($0.698$), followed closely by MF-PINN ($0.693$)
+and the linearized FE update ($0.687$). ST achieved parameter F1 equal to
+$0.644$ but retained a high bearing-stiffness-loss F1 ($0.981$). The FE update
+and Ensemble Kalman baselines reconstructed the displacement increment well
+($0.092\,\mathrm{mm}$ MAE), but their parameter-identification performance was
+lower than the best neural models.
+
+\input{tables/tab07_stage7_baselines.tex}
+
+Figure~\ref{fig:stage7_ranking} gives the same comparison as a ranking plot.
+The result shows why the balanced held-out set is a stricter test: no single
+baseline dominates all metrics. The strongest localizers are neural, while the
+linearized FE update remains competitive for deck-response reconstruction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig09_stage7_baseline_ranking.pdf}
+\caption{Held-out ranking of baseline and ablation models over 30 paired runs
+on the balanced final dataset. PI-MF-T is evaluated separately in Stage 8.}
+\label{fig:stage7_ranking}
+\end{figure}
+
+The ablations identify which modelling assumptions matter most. Removing HF
+anchors reduced parameter F1 from $0.693$ for MF-PINN to $0.653$ and increased
+deck-response MAE from $0.120$ to $0.146\,\mathrm{mm}$. Removing the temperature head
+also reduced localization relative to MF-PINN. The aggregate deck-response score of the
+no-cable-sensor ablation remains competitive, but this should not be read as a
+sensor-design recommendation: Stage 4 showed that stay-force channels are
+important for separating cable area loss from prestress loss, and parameter F1
+pools mechanisms with different observability.
+
+\FloatBarrier
+
+\subsection{PI-MF-T and late fusion}
+\label{subsec:results_late_fusion}
+
+Stage 8 tested whether a supervised sequence localizer could be combined with a
+separate deck-response reconstruction branch. The outcome, reported in
+Table~\ref{tab:stage8_hybrids_generated}, is deliberately read by metric rather
+than as a single leaderboard. PI-MF-T matched ST in parameter F1 because both
+use the same supervised localization branch ($F1=0.713$), but it reduced the
+held-out displacement-increment MAE from $0.111$ to $0.092\,\mathrm{mm}$. The
+variant without explicit physics penalties reached slightly higher parameter F1
+($0.727$) and slightly lower deck-response MAE ($0.089\,\mathrm{mm}$), indicating that
+the present hard physics terms are not the dominant source of localization
+performance.
+
+\input{tables/tab08_stage8_hybrids.tex}
+
+Figure~\ref{fig:stage8_bars} shows this trade-off. The ST-only row in
+Table~\ref{tab:stage8_hybrids_generated} is the supervised branch trained under
+the Stage 8 protocol and thresholds; it should not be conflated with the Stage 7
+ST baseline. The Top-3 hit rate was not used for ranking because it is nearly
+saturated in this benchmark.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig10_stage8_hybrid_bars.pdf}
+\caption{Held-out performance of the Stage 8 PI-MF-T variants on the balanced
+final dataset. PI-MF-T preserves the ST localization branch and reduces error
+in the vertical deck-response field, while the no-physics variant is a strong
+ablation.}
+\label{fig:stage8_bars}
+\end{figure}
+
+Because the final vertical deck-response field is assembled as
+$\widehat{\mathbf{u}}=\mathbf{u}^0+\widehat{\Delta\mathbf{u}}$, the deck-response MAE
+must be interpreted together with the damage increment. In this paired setting,
+the total deck-response error and the increment error are algebraically the same, but
+the trivial predictor $\widehat{\mathbf{u}}=\mathbf{u}^0$ provides the relevant
+scale. Table~\ref{tab:increment_noisy_audit} shows that PI-MF-T reduced the
+held-out damage-increment MAE from $0.544\,\mathrm{mm}$ for the trivial intact
+predictor to $0.092\,\mathrm{mm}$, corresponding to a skill score of $0.831$.
+ST also outperformed the trivial predictor, but with a larger increment MAE of
+$0.111\,\mathrm{mm}$. Relative to ST, the paired $t$-test for PI-MF-T
+deck-response MAE gave $p=4.83\times10^{-10}$ and the Wilcoxon signed-rank test gave
+$p=5.59\times10^{-9}$.
+
+\input{tables/tab10_increment_noisy_audit.tex}
+
+The noisy-reference audit keeps the same structural scenarios but injects the
+measurement-noise and dropout model into the intact reference channels before
+differencing. Under this audit, PI-MF-T retained essentially the same parameter
+F1 ($0.716$) and increased damage-increment MAE from $0.092$ to
+$0.101\,\mathrm{mm}$. ST increased from $0.111$ to $0.135\,\mathrm{mm}$. Thus,
+the differential representation remains useful when the healthy reference is
+not perfectly clean, although the experiment is still a numerical replay of the
+same noise model rather than an independent field baseline.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{fig14_increment_and_noisy_reference.pdf}
+\caption{Damage-increment reconstruction against the trivial intact-response
+predictor and audit with noisy intact-reference measurements.}
+\label{fig:increment_noisy_audit}
+\end{figure}
+
+The evidence does not show that explicit physics regularizers alone explain the
+best inverse performance. The no-physics PI-MF-T ablation is slightly stronger
+on the balanced clean held-out set. The supported claim is narrower and more
+structural: late fusion separates damage localization from deck-response reconstruction,
+HF anchors are important, and the physics-guided branch provides a stable way to
+recover nuisance variables and POD coordinates.
+
+The paired differences in Fig.~\ref{fig:paired_differences} confirm that the
+deck-response improvement is not driven by a small number of favourable seeds.
+Most paired runs show lower deck-response MAE for PI-MF-T than for ST,
+while the damage-localization metrics remain unchanged because
+both methods use the same supervised localization branch.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig12_stage8_paired_differences.pdf}
+\caption{Paired differences between PI-MF-T and selected comparators
+over 30 random seeds. Negative deck-response-MAE differences indicate lower error for
+PI-MF-T.}
+\label{fig:paired_differences}
+\end{figure}
+
+The comparison with the no-HF-anchor variant supports the multi-fidelity design.
+Removing HF anchors reduced parameter F1 from $0.713$ to $0.580$, increased the
+false-positive rate from $0.015$ to $0.032$, and increased deck-response MAE from
+$0.092$ to $0.133\,\mathrm{mm}$. Thus, although the HF dataset is small, it
+affects both localization and reconstruction on the balanced held-out set.
+
+\FloatBarrier
+
+\subsection{Continuous inverse diagnostics}
+\label{subsec:continuous_inverse_results}
+
+The continuous inverse outputs for the cable-stayed bridge benchmark are
+summarized in Table~\ref{tab:continuous_inverse}. Severity MAE is computed only
+over truly damaged parameters, so it is reported in percentage points of
+imposed loss rather than being diluted by the many zero-damage entries. Both
+the test and held-out partitions contain positive examples from all five
+mechanisms. On the held-out set, PI-MF-T estimated bearing stiffness loss most
+accurately ($2.73$ percentage points), followed by cable area loss ($3.96$),
+prestress loss ($6.09$), pylon loss ($7.70$) and deck loss ($8.06$). The same
+diagnostic shows that low-severity cases remain the most difficult: held-out
+parameter F1 increased from 0.196 for $5$--$10\%$ damage to 0.776 for damage
+above $20\%$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Continuous inverse diagnostics for PI-MF-T on the cable-stayed bridge
+benchmark. Severity MAE is computed over positive parameters only and is
+reported in percentage points.}
+\label{tab:continuous_inverse}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{0.12\textwidth}X p{0.11\textwidth} X X X@{}}
+\toprule
+Partition & Severity MAE by mechanism (pp) & Severity corr. & Nuisance MAE & POD coefficients & F1 by damage level \\
+\midrule
+Test &
+A 5.44; P 6.42; D 5.78; Y 7.48; B 4.78 &
+0.940 &
+$\lambda_P$ 0.026; $T_u$ 3.68$^\circ$C; $G_T$ 7.41$^\circ$C &
+RMSE 1.037 mm; $r=0.980$ &
+Low 0.543; medium 0.743; high 0.814 \\
+Held-out &
+A 3.96; P 6.09; D 8.06; Y 7.70; B 2.73 &
+0.929 &
+$\lambda_P$ 0.025; $T_u$ 3.55$^\circ$C; $G_T$ 6.20$^\circ$C &
+RMSE 1.145 mm; $r=0.980$ &
+Low 0.196; medium 0.697; high 0.776 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:continuous_inverse} presents the same continuous diagnostics
+graphically. The first panel separates severity error by mechanism, the second
+summarizes nuisance and POD-coordinate recovery, and the third shows the
+damage-level dependence of parameter F1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{fig13_continuous_inverse_diagnostics.pdf}
+\caption{Continuous inverse diagnostics for PI-MF-T on the test and balanced
+held-out partitions of the cable-stayed bridge benchmark. Positive severity
+MAE is reported only for damaged parameters.}
+\label{fig:continuous_inverse}
+\end{figure}
+
+These continuous metrics refine the interpretation of inverse identification in
+the main benchmark. The model is not only a multi-label detector: it also
+recovers severity, nuisance variables and POD coordinates with useful
+correlation. At the same time, the weakest part of the current evidence is
+calibrated continuous severity for small damage: low-severity F1 remains well
+below the medium- and high-damage bins. The reported inverse-identification
+claim is therefore strongest for moderate-to-large damage levels.
+
+\FloatBarrier
+
+\subsection{External Z24 dynamic-data check}
+\label{subsec:z24_results}
+
+Table~\ref{tab:z24_external_check} reports the external Z24 check. This result
+is read as a dynamic-data assimilation audit rather than as validation of the
+cable-stayed-bridge physical parameters. The nearest measured healthy-reference
+bank was a weak detector on the segment-held-out set, with damage F1 equal to
+0.405 and healthy false-positive rate equal to 0.167. The supervised
+Transformer trained on sparse dynamic features improved damage F1 to 0.855 and
+kept healthy false positives low. PI-MF-T-lite further increased damage F1 to
+0.939, but with a larger healthy false-positive rate of 0.089 and a slightly
+lower scenario macro-F1 than ST. Thus, the external evidence supports robust
+damage/no-damage assimilation and hidden-sensor reconstruction, not superior
+fine-grained damage-state classification.
+
+\input{tables/tab12_z24_external_check.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig16_z24_external_detection.png}
+\caption{External Z24 segment-held-out check. PI-MF-T-lite improves binary
+damage detection relative to ST and the measured healthy-reference bank, while
+ST retains the lowest healthy false-positive rate and the highest scenario
+macro-F1.}
+\label{fig:z24_detection}
+\end{figure}
+
+For hidden acceleration channels, the measured healthy-reference bank produced
+an average dynamic-feature MAE of $0.574$ standardized units. The PI-MF-T-lite
+ROM branch reduced this error to $0.447$, corresponding to a reconstruction
+skill of $0.220$ relative to the measured healthy-reference predictor. The
+stricter setup-held-out stress test was much less favourable: the healthy bank
+flagged all held-out healthy records as damaged, and PI-MF-T-lite retained
+positive reconstruction skill but with a high healthy false-positive rate. This
+indicates that the method can process experimental dynamic noise when the
+instrumentation regime is represented in training, whereas extrapolation to a
+fully unseen setup remains a harder domain-shift problem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{fig17_z24_external_reconstruction.png}
+\caption{External Z24 hidden-sensor dynamic-feature reconstruction. The
+PI-MF-T-lite ROM branch is compared against the nearest measured healthy
+reference used as a trivial predictor.}
+\label{fig:z24_reconstruction}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Overall interpretation}
+\label{subsec:results_interpretation}
+
+Taken together, the results show that the verified finite-element model is
+stable enough for a controlled inverse-identification benchmark, but that
+identifiability is governed by observability and task structure. Cable-force
+and support-region measurements are prerequisites for separating the most
+confounded mechanisms; PI-MF-T improves deck-response reconstruction through
+late fusion and multi-fidelity/POD structure; and the inverse-identification
+evidence is strongest for moderate-to-large damage rather than incipient
+deterioration. Broader implications for physics regularization, transferability
+and field deployment are discussed in Section~\ref{sec:discussion}.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Structural meaning of the benchmark}
+\label{subsec:discussion_benchmark}
+
+The purpose of the numerical benchmark is not to validate a specific existing
+bridge, but to evaluate an inverse-identification methodology under controlled
+structural conditions. This distinction is important. In field monitoring, the
+true damage state, environmental nuisance variables and modelling error are
+usually unknown. In the present benchmark, these quantities are prescribed and
+therefore allow the inverse problem to be audited in terms of localization
+error, false positives, severity error and response-reconstruction error.
+
+The results show that the finite-element model is sufficiently stable for this
+controlled purpose. Equilibrium, symmetry, component benchmarks and
+mesh/modal convergence checks all passed with margins below the adopted
+tolerances. The main structural warning concerns the cable-force scale in the
+medium-fidelity model. The MF model preserves symmetry and provides a
+consistent production generator, but its equivalent-prestress representation
+underestimates the target service force scale. The HF form-found model
+recovers the target cable-force scale more closely. Consequently, the cable
+prestress-loss results should be interpreted as benchmark-level
+inverse-identification results, not as validation of a physically calibrated
+stay-cable diagnosis for a real bridge.
+
+This interpretation frames the contribution of the paper as methodological:
+the benchmark provides a controlled environment for testing whether damage
+mechanisms are observable, whether a given sensor layout is structurally
+informative, and whether inverse-learning models add value beyond classical
+finite-element updating and data-driven baselines.
+
+\subsection{Observability as a prerequisite for inverse diagnosis}
+\label{subsec:discussion_observability}
+
+A central result is that observability governs identifiability. The sensitivity
+study showed that sparse global response measurements were insufficient to
+separate several cable area-loss and prestress-loss signatures. Adding
+stay-force channels removed the area--prestress confounding because these
+measurements directly observe the axial-force path affected by both damage
+mechanisms. Similarly, bearing stiffness loss remained weakly identifiable
+until support-region translations and rotations were included. These findings
+support a structural interpretation rather than a purely algorithmic one:
+increasing model complexity cannot compensate for a damage mechanism that is
+not observed by the sensor network.
+
+This result has practical implications for monitoring-system design. Sensor
+placement should not be treated as an independent preprocessing step or as an
+empirical choice made before learning. It should be part of the inverse problem
+definition. In the present benchmark, cable-related mechanisms require
+measurements that are sensitive to cable axial redistribution, whereas support
+stiffness loss requires local observability near the bearing region. Global deck
+or pylon response channels are still useful, but they do not by themselves
+resolve all physically confounded mechanisms.
+
+The sensor-layout study therefore acts as a structural preconditioner for the
+machine-learning problem. It reduces ambiguity before training begins and
+prevents the inverse model from being asked to distinguish parameters that are
+nearly indistinguishable under the available measurements.
+
+\subsection{Different structural phenomena favour different modelling biases}
+\label{subsec:discussion_architecture_by_phenomenon}
+
+The results also indicate that different structural outputs and damage
+mechanisms favour different modelling biases. Damage localization, bearing
+stiffness identification and deck-response reconstruction do not behave as the
+same learning task.
+
+The supervised Transformer is the strongest component for fine damage
+localization. This is expected because the localization problem is a
+high-dimensional multi-label classification and severity-regression task based
+on multichannel response sequences. The attention mechanism can combine
+information across load positions and sensor channels without imposing a
+single global mechanical residual on all outputs. In contrast, the hard
+physics-regularized Transformer did not improve localization in the tested
+setting. This suggests that physical regularization can create negative
+transfer when a single loss function is asked to serve both discrete damage
+classification and continuous response reconstruction.
+
+The deck-response reconstruction task shows a different behaviour. The
+vertical deck-response field is smoother and lower-dimensional after POD
+projection than the full damage-parameter space. It is therefore more
+compatible with reduced-order and multi-fidelity structure. PI-MF-T preserved
+the supervised localization branch while assigning POD-based deck-response
+reconstruction and nuisance-variable estimation to a separate
+physics-guided branch. This late-fusion strategy reduced the
+damage-increment reconstruction error relative to the supervised Transformer
+and to the trivial intact-response predictor. The result supports the use of
+task decoupling: a discriminative branch is preferable for localization,
+whereas a reduced-order multi-fidelity branch is useful for response-field
+reconstruction.
+
+The bearing-stiffness mechanism provides a third behaviour. Its performance
+was not primarily architecture-limited but sensor-limited. The transition from
+the pairwise specialist model to the bearing-support layout produced the main
+improvement in bearing-stiffness-loss F1. Thus, for support-system stiffness
+loss, the relevant architectural question is secondary to whether the sensor
+layout observes the local support response. This is a useful negative result:
+a more sophisticated neural architecture is not a substitute for
+mechanism-specific sensing.
+
+Cable area loss and prestress loss provide a fourth behaviour. These two
+mechanisms are physically close because both affect the cable axial-force path.
+Their separation improved when stay-force observables were included. This
+suggests that for cable mechanisms, the dominant factor is the alignment
+between sensor type and physical mechanism, while the neural model acts
+after the observability bottleneck has been reduced.
+
+Taken together, the results suggest that inverse structural identification
+should not be framed as a search for a universally superior architecture.
+Different phenomena favour different modelling ingredients: attention-based
+sequence learning for localization, local sensors for support stiffness,
+stay-force observables for cable mechanisms, and reduced-order
+multi-fidelity constraints for deck-response reconstruction.
+
+\subsection{Role of weak physics, multi-fidelity anchors and late fusion}
+\label{subsec:discussion_physics}
+
+The results do not show that explicit physics penalties alone explain the
+best inverse performance. The no-physics PI-MF-T ablation remains a strong
+competitor on the balanced held-out set and even slightly improves some
+aggregate metrics. Therefore, the contribution should not be interpreted as
+evidence that adding physics regularization universally improves damage
+diagnosis.
+
+The supported interpretation is narrower and more useful. First, late fusion
+separates localization from deck-response reconstruction and avoids forcing
+both tasks to share the same physical loss landscape. Second, HF anchors are
+important because they introduce information from a physically richer model,
+including tension-only stay behaviour, Ernst-type sag correction, initial-strain
+prestress, form finding and enriched support modelling. Removing HF anchors
+reduced parameter-level F1 and increased deck-response MAE, indicating that
+the multi-fidelity component contributes to both localization and
+reconstruction. Third, the weakly physics-informed branch provides a
+structured way to recover POD coordinates and nuisance variables, even if the
+explicit penalty terms are not the dominant source of localization performance.
+
+This distinction is important for physics-informed machine learning in
+structural engineering. The useful question is not whether ``physics'' improves
+a neural network in general, but which type of physics is aligned with which
+task. In this benchmark, verified FE simulations, high-fidelity anchors,
+bounded structural parameters and POD response coordinates are useful.
+Harder regularization of the shared localization task is less clearly
+beneficial and may even interfere with fine classification.
+
+\subsection{Severity dependence and limits of damage identification}
+\label{subsec:discussion_severity}
+
+The inverse-identification claim is severity-dependent. The model performs
+substantially better for moderate-to-large damage than for low-severity
+damage. This is consistent with the identifiability analysis: when the response
+change approaches the noise level or becomes correlated with nuisance
+variables, parameter separation becomes difficult. Low-severity damage should
+therefore not be overclaimed as reliably detectable in the current benchmark.
+
+The continuous severity results refine the interpretation of the model. The
+network is not only a multi-label detector; it also estimates damage severity,
+nuisance variables and POD coordinates with useful correlation. However,
+deck and pylon severity errors remain larger than bearing and cable-area
+errors, and the low-damage F1 remains weak. This suggests that the present
+methodology is more mature for moderate-to-large damage screening than for
+incipient deterioration detection.
+
+For practical SHM, this distinction is essential. A monitoring tool that is
+useful for prioritizing inspections under moderate damage is not necessarily a
+reliable early-warning system for small stiffness losses. Future work should
+therefore evaluate detection thresholds under stronger environmental
+variability, correlated sensor noise and less ideal healthy-reference
+conditions.
+
+\subsection{Transferability to real bridges}
+\label{subsec:discussion_transferability}
+
+The present results should be interpreted primarily as numerical benchmark
+evidence. The simulated bridge includes traffic variability, temperature
+proxies, measurement noise, dropout, sparse and dense sensor layouts,
+multi-fidelity anchors and a noisy-reference audit. Nevertheless, all
+cable-stayed-bridge responses are generated from the same OpenSeesPy-based
+modelling framework. The Z24 exercise adds a limited experimental check for
+dynamic-data assimilation with measured, non-exact healthy references, but it
+does not validate the cable-stayed-bridge physical damage parameters.
+
+Several assumptions should be addressed before field deployment. The moving
+load is represented as a sequence of quasi-static axle positions rather than as
+a full vehicle--bridge interaction problem. The temperature model affects the
+cable prestress and is also supplied as a nuisance variable, but full deck and
+pylon thermoelastic deformation is not activated. The diagnosis is
+differential: damaged records are compared with an intact reference generated
+under matched loading and environmental conditions. Although the noisy
+healthy-reference audit is encouraging, it remains a numerical replay of the
+same noise model. The Z24 check relaxes this assumption for a separate
+experimental acceleration dataset by replacing the exact intact vector with a
+measured healthy-reference bank, but the structure, sensors and damage labels
+are not those of the proposed cable-stayed benchmark.
+
+Therefore, the next validation level should include either experimental data
+from a comparable cable-supported bridge or a more severe domain-shift study.
+Such a study should introduce alternative vehicle models, road-profile effects,
+correlated environmental trends, sensor bias, independently calibrated
+structural parameters and damage scenarios not included in the current
+diagnostic subset. These additions would test whether the observability-guided
+methodology transfers beyond the controlled benchmark.
+
+\subsection{Implications for future inverse-monitoring frameworks}
+\label{subsec:discussion_future}
+
+The main methodological implication is that inverse bridge monitoring should
+be designed as a coupled structural-learning problem. The structural model,
+sensor layout, damage parameterization, fidelity hierarchy and learning
+architecture should be selected together. The present benchmark shows that a
+single architecture is unlikely to be optimal for every physical mechanism.
+Instead, different parts of the inverse problem benefit from different
+ingredients: mechanism-specific sensing, attention-based localization,
+reduced-order reconstruction, and high-fidelity anchors.
+
+This motivates future architectures that are explicitly modular. Rather than
+training one monolithic model to solve all inverse tasks, a practical digital
+twin could use specialized branches for cable mechanisms, support-system
+stiffness, deck-response reconstruction and nuisance-variable estimation. The
+branches could share a common sensor encoder but use different losses and
+different physics priors according to the structural phenomenon being
+estimated. Such a framework would be closer to engineering reasoning: the
+choice of model component would depend on the physical mechanism and on the
+available observations, not only on aggregate prediction accuracy.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+This study developed an observability-guided multi-fidelity methodology for
+inverse damage identification in a parametric cable-stayed bridge benchmark.
+The objective was not to validate a specific existing bridge, but to construct
+an auditable numerical environment in which the true damage parameters,
+nuisance variables, fidelity level, sensor noise and dropout are known. This
+allowed the inverse-identification problem to be evaluated under controlled
+conditions before transfer to laboratory or field monitoring data. The main
+conclusions are as follows.
+
+\begin{enumerate}
+    \item The verified finite-element model provides a stable basis for a
+    controlled inverse-identification benchmark. Global equilibrium, symmetry,
+    component benchmarks, mesh convergence and modal convergence were all
+    satisfied within the adopted tolerances. The main structural limitation is
+    the cable-force scale in the medium-fidelity model: the MF model is useful
+    as a controlled production generator, but the interpretation of cable
+    prestress loss is anchored by the higher-fidelity form-found model rather
+    than by a fully calibrated real bridge state.
+
+    \item Observability is a prerequisite for physical damage identification.
+    The sparse base sensor layout left several cable area-loss and
+    prestress-loss signatures potentially confounded. Adding stay-force
+    observables removed this ambiguity because these measurements directly
+    capture redistribution in the cable axial-force path. Similarly, bearing
+    stiffness loss became identifiable only after support-region translations
+    and rotations were included. Thus, sensor placement acts as a structural
+    preconditioner for the inverse-learning problem.
+
+    \item The results show that different structural phenomena favour different
+    modelling ingredients. Cable area and prestress losses require
+    mechanism-specific stay-force information; bearing-system stiffness loss
+    requires local support observability; and unmeasured vertical
+    deck-response reconstruction benefits from reduced-order and
+    multi-fidelity structure. In contrast, fine damage localization is better
+    handled by a supervised discriminative branch than by a single hard
+    physics-regularized model trained to solve all tasks simultaneously.
+
+    \item The proposed PI-MF-T late-fusion architecture provides a useful
+    task-decoupled compromise. It preserves the localization performance of
+    the supervised Transformer branch while assigning POD-based vertical
+    deck-response reconstruction and nuisance-variable estimation to a weakly
+    physics-informed multi-fidelity branch. On the balanced held-out set,
+    PI-MF-T matched the supervised Transformer in parameter-level F1
+    ($0.713$) and bearing-stiffness-loss F1 ($0.990$), while reducing the
+    damage-increment deck-response MAE from $0.111$ to $0.092$ mm.
+
+    \item The explicit physics penalties are not the sole or dominant source
+    of inverse-identification performance in this benchmark. The no-physics
+    PI-MF-T ablation remained a strong competitor and slightly improved some
+    aggregate held-out metrics. Therefore, the supported conclusion is not
+    that physics regularization universally improves damage localization, but
+    that late fusion, multi-fidelity anchors, paired intact--damaged features
+    and observability-guided sensing provide the main performance gains.
+
+    \item The damage-increment reconstruction audit confirms that the
+    deck-response reconstruction is meaningful relative to an intact-response
+    baseline. The trivial predictor $\widehat{\mathbf{u}}=\mathbf{u}^{0}$
+    produced a damage-increment MAE of $0.544$ mm, whereas PI-MF-T reduced
+    this error to $0.092$ mm under clean intact references and to $0.101$ mm
+    under noisy intact references. This shows that the method reconstructs a
+    non-trivial damage-induced response component rather than merely
+    reproducing the healthy bridge response.
+
+    \item The external Z24 check supports the data-assimilation aspect of the
+    workflow under measured dynamic noise and non-exact healthy references.
+    On segment-held-out acceleration records, PI-MF-T-lite improved binary
+    damage F1 relative to the supervised Transformer and to the measured
+    healthy-reference bank, and improved hidden-sensor dynamic-feature
+    reconstruction relative to the measured healthy-reference bank. However,
+    the supervised Transformer retained lower healthy false-positive rate and
+    higher scenario macro-F1, so the Z24 result should be read as evidence for
+    damage/no-damage assimilation and hidden-feature reconstruction, not as
+    superior fine-grained state classification.
+
+    \item The inverse-identification claim is severity-dependent. The strongest
+    evidence is obtained for moderate-to-large damage levels. Low-severity
+    damage remains difficult: in the held-out set, parameter-level F1 was
+    substantially lower for the $5$--$10\%$ damage range than for medium and
+    high damage. The present methodology should therefore be interpreted as a
+    promising screening and diagnostic framework for controlled numerical
+    scenarios, not as a mature early-warning system for incipient damage.
+
+    \item The cable-stayed-bridge study remains a controlled numerical
+    benchmark rather than field validation of a specific structure. Transfer to
+    real bridges will require calibration against measured static and modal
+    responses, independent environmental data, sensor bias and drift modelling,
+    correlated noise, alternative vehicle models, and validation using
+    laboratory or field damage evidence.
+\end{enumerate}
+
+Overall, the study demonstrates that inverse bridge diagnosis should be
+formulated as a coupled structural-learning problem. The structural model,
+sensor layout, damage parameterization, fidelity hierarchy and learning
+architecture should be designed together. In this benchmark, observability and
+task decoupling were more important than simply increasing neural-network
+complexity or imposing a single physics-informed loss. This provides a
+practical direction for future digital-twin frameworks in which
+mechanism-specific sensing, supervised localization, reduced-order
+reconstruction and multi-fidelity physics are combined according to the
+structural phenomenon being estimated.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{cas-refs}
+
+\end{document}

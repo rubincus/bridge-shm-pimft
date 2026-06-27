@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Damage-increment reconstruction and noisy-intact-reference audit on the balanced held-out set. Displacement errors are reported in mm.}
+\label{tab:increment_noisy_audit}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+Ref. & Method & Param. F1 & B-stiff. F1 & $\Delta u$ MAE & $u^0$ MAE & Skill \\
+\midrule
+clean D0 & PI-MF-T & 0.713 & 0.990 & 0.092 & 0.544 & 0.831 \\
+clean D0 & ST & 0.713 & 0.990 & 0.111 & 0.544 & 0.795 \\
+noisy D0 & PI-MF-T & 0.716 & 0.965 & 0.101 & 0.544 & 0.814 \\
+noisy D0 & ST & 0.716 & 0.965 & 0.135 & 0.544 & 0.752 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,52 @@
+{
+  "stage": "stage_4_sensor_alternative_comparison",
+  "output_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_4_sensibilidad_identificabilidad_alternativas\\corrida",
+  "best_alternative": "stay_dense",
+  "best_label": "B_stay_force_dense",
+  "best_score": 141.1331647327036,
+  "alternatives": [
+    {
+      "alternative": "stay_dense",
+      "label": "B_stay_force_dense",
+      "rationale": "Agrega pares de fuerzas en tirantes porque area y pretensado modifican primero la redistribucion axial local.",
+      "score": 141.1331647327036,
+      "detectable_5_fraction": 1.0,
+      "confounded_count": 0.0,
+      "mean_abs_area_prestress_cosine": 0.8631456176682313,
+      "mean_area_prestress_separation_z": 498.9693462018574,
+      "mean_top6_fisher": 0.5999250808988701,
+      "final_condition_number": 103064.0630661588,
+      "n_sensors": 24.0
+    },
+    {
+      "alternative": "hybrid",
+      "label": "C_hybrid_global_local",
+      "rationale": "Combina fuerzas de tirantes con desplazamientos verticales/laterales para capturar redistribucion global, torsion y respuesta de pilonos.",
+      "score": 139.19169549793463,
+      "detectable_5_fraction": 1.0,
+      "confounded_count": 0.0,
+      "mean_abs_area_prestress_cosine": 0.8793873048815768,
+      "mean_area_prestress_separation_z": 414.2219285119808,
+      "mean_top6_fisher": 0.5999250808988701,
+      "final_condition_number": 66939.7335316818,
+      "n_sensors": 35.0
+    },
+    {
+      "alternative": "base",
+      "label": "A_base_sparse",
+      "rationale": "Representa la instrumentacion escasa actual: desplazamientos de tablero, derivas de pilono y pocas fuerzas de tirantes.",
+      "score": 121.64070473231642,
+      "detectable_5_fraction": 1.0,
+      "confounded_count": 6.0,
+      "mean_abs_area_prestress_cosine": 0.8205640374311618,
+      "mean_area_prestress_separation_z": 222.08433328487789,
+      "mean_top6_fisher": 0.7157266546017246,
+      "final_condition_number": 93183.53143231213,
+      "n_sensors": 12.0
+    }
+  ],
+  "report": "C:\\Investigaci\u00f3n\\Puente\\etapa_4_sensibilidad_identificabilidad_alternativas\\corrida\\reporte_comparacion_alternativas_sensores.md",
+  "cuda_available": true,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4090"
+}

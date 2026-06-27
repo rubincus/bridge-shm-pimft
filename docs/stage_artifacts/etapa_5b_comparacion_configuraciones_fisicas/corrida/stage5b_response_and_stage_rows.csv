@@ -1,0 +1,13 @@
+variant,record_type,fidelity,stage,analysis_ok,steps,min_deck_uz_m,max_abs_deck_uz_m,min_cable_force_kN,max_cable_force_kN,moving_steps,moving_min_deck_uz_m,moving_max_abs_deck_uz_m,moving_first_frequency_hz
+A_hf_baseline,construction_stage,A_hf_baseline,dead_load_40pct,0,3,-0.00250575492967165,0.12646940238262727,2605.098813188729,3094.218262384738,,,,
+A_hf_baseline,construction_stage,A_hf_baseline,dead_load_60pct,0,4,-0.033846617562473924,0.033846617562473924,3057.818760434178,3313.6341882055785,,,,
+A_hf_baseline,construction_stage,A_hf_baseline,stay_prestress_initial_strain_active,0,0,-0.033846617562473924,0.033846617562473924,3057.818760434178,3313.6341882055785,,,,
+A_hf_baseline,moving_intact,A_hf_baseline,,,,,,,,7,-0.0528659928562591,0.0528659928562591,0.8765969734471084
+B_hf_fixed_foundation,construction_stage,B_hf_fixed_foundation,dead_load_40pct,0,3,-0.002468983496345481,0.12650835195335666,2605.091934857895,3094.2075176312983,,,,
+B_hf_fixed_foundation,construction_stage,B_hf_fixed_foundation,dead_load_60pct,0,4,-0.033729393445687046,0.033729393445687046,3057.8195888845457,3313.629174561071,,,,
+B_hf_fixed_foundation,construction_stage,B_hf_fixed_foundation,stay_prestress_initial_strain_active,0,0,-0.033729393445687046,0.033729393445687046,3057.8195888845457,3313.629174561071,,,,
+B_hf_fixed_foundation,moving_intact,B_hf_fixed_foundation,,,,,,,,7,-0.05274175922074257,0.05274175922074257,0.8767342090118853
+C_hf_catenary_4seg,construction_stage,C_hf_catenary_4seg,dead_load_40pct,0,3,-0.002505343305269468,0.12626397924439994,2604.6020556275016,3093.7626995249507,,,,
+C_hf_catenary_4seg,construction_stage,C_hf_catenary_4seg,dead_load_60pct,0,4,-0.03384363753889642,0.03384363753889642,3057.7985428849943,3313.631726865166,,,,
+C_hf_catenary_4seg,construction_stage,C_hf_catenary_4seg,stay_prestress_initial_strain_active,0,0,-0.03384363753889642,0.03384363753889642,3057.7985428849943,3313.631726865166,,,,
+C_hf_catenary_4seg,moving_intact,C_hf_catenary_4seg,,,,,,,,7,-0.05287025248486027,0.05287025248486027,0.5500036039920622

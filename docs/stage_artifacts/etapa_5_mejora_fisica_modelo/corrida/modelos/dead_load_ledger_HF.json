@@ -1,0 +1,9 @@
+{
+  "deck_longitudinal_kN": 73600.0,
+  "deck_nonstructural_kN": 16800.0,
+  "deck_transverse_kN": 15680.0,
+  "pylon_vertical_kN": 60000.0,
+  "pylon_crossbeams_kN": 4252.5,
+  "cables_kN": 1615.2775252783101,
+  "total_kN": 171947.7775252783
+}

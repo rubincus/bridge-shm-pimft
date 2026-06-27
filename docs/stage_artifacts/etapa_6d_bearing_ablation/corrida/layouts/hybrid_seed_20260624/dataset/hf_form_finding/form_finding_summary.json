@@ -1,0 +1,7 @@
+{
+  "converged": true,
+  "iterations": 13,
+  "max_relative_force_error": 0.0457445654594695,
+  "tolerance": 0.05,
+  "initial_strains_file": "C:\\Investigaci\u00f3n\\Puente\\etapa_6d_bearing_ablation\\corrida\\layouts\\hybrid_seed_20260624\\dataset\\hf_form_finding\\form_finding_initial_strains.json"
+}

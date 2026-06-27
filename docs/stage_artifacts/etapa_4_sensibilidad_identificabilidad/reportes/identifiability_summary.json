@@ -1,0 +1,141 @@
+{
+  "stage": "stage_4_sensitivity_identifiability",
+  "output_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_4_sensibilidad_identificabilidad\\corrida",
+  "torch_version": "2.12.1+cu130",
+  "cuda_available": true,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4090",
+  "n_targets": 8,
+  "targets": [
+    "C_P1_L_020",
+    "C_P1_R_080",
+    "C_P1_L_160",
+    "C_P1_R_200",
+    "C_P2_L_200",
+    "C_P2_R_240",
+    "C_P2_L_320",
+    "C_P2_R_380"
+  ],
+  "n_steps": 21,
+  "lanes": [
+    "left",
+    "center",
+    "right"
+  ],
+  "severities": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "snr_db": 40.0,
+  "detection_z_threshold": 3.0,
+  "detectable_counts": {
+    "5pct": 16,
+    "10pct": 16,
+    "20pct": 16
+  },
+  "total_cases_per_severity": 16,
+  "best_sensors": [
+    {
+      "sensor": "stay_P2_240_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_240",
+      "fisher_score": 617714504.9222418,
+      "mean_area_prestress_separation_z": 85.85659423190148,
+      "normalized_fisher_score": 1.0
+    },
+    {
+      "sensor": "stay_P1_160_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_160",
+      "fisher_score": 606926150.8790312,
+      "mean_area_prestress_separation_z": 81.91031324676187,
+      "normalized_fisher_score": 0.9825350482184829
+    },
+    {
+      "sensor": "stay_P1_020_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_020",
+      "fisher_score": 381617550.36059344,
+      "mean_area_prestress_separation_z": 343.50556033229446,
+      "normalized_fisher_score": 0.6177895246423453
+    },
+    {
+      "sensor": "stay_P2_380_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_380",
+      "fisher_score": 372012543.2981019,
+      "mean_area_prestress_separation_z": 345.00812135327584,
+      "normalized_fisher_score": 0.602240258782544
+    },
+    {
+      "sensor": "drift_P1",
+      "kind": "disp",
+      "target": "P1L_TOP",
+      "fisher_score": 357541568.9236106,
+      "mean_area_prestress_separation_z": 61.04974448844263,
+      "normalized_fisher_score": 0.578813620328728
+    },
+    {
+      "sensor": "drift_P2",
+      "kind": "disp",
+      "target": "P2R_TOP",
+      "fisher_score": 316876098.25816107,
+      "mean_area_prestress_separation_z": 59.03027935083088,
+      "normalized_fisher_score": 0.5129814756382475
+    }
+  ],
+  "recommended_sensors": [
+    {
+      "rank": 1,
+      "sensor": "stay_P1_020_L",
+      "cumulative_logdet": -38.29907531223793,
+      "condition_number": 60349094.048402,
+      "selected_set": "stay_P1_020_L"
+    },
+    {
+      "rank": 2,
+      "sensor": "stay_P2_380_R",
+      "cumulative_logdet": 42.7838818898646,
+      "condition_number": 3091605.9619451584,
+      "selected_set": "stay_P1_020_L;stay_P2_380_R"
+    },
+    {
+      "rank": 3,
+      "sensor": "stay_P2_240_L",
+      "cumulative_logdet": 85.10025779302208,
+      "condition_number": 2322168.9714655536,
+      "selected_set": "stay_P1_020_L;stay_P2_380_R;stay_P2_240_L"
+    },
+    {
+      "rank": 4,
+      "sensor": "stay_P1_160_R",
+      "cumulative_logdet": 123.73067075557215,
+      "condition_number": 473840.9565434179,
+      "selected_set": "stay_P1_020_L;stay_P2_380_R;stay_P2_240_L;stay_P1_160_R"
+    },
+    {
+      "rank": 5,
+      "sensor": "uz_D20",
+      "cumulative_logdet": 143.84193913031785,
+      "condition_number": 293605.56222822797,
+      "selected_set": "stay_P1_020_L;stay_P2_380_R;stay_P2_240_L;stay_P1_160_R;uz_D20"
+    },
+    {
+      "rank": 6,
+      "sensor": "drift_P1",
+      "cumulative_logdet": 162.0275767579442,
+      "condition_number": 93183.53143231213,
+      "selected_set": "stay_P1_020_L;stay_P2_380_R;stay_P2_240_L;stay_P1_160_R;uz_D20;drift_P1"
+    }
+  ],
+  "confounded_area_vs_prestress_targets": [
+    "C_P1_R_080",
+    "C_P1_L_160",
+    "C_P1_R_200",
+    "C_P2_L_200",
+    "C_P2_R_240",
+    "C_P2_L_320"
+  ],
+  "mean_abs_area_vs_prestress_cosine": 0.8205640374311618
+}

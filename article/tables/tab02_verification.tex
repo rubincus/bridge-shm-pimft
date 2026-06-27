@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Structural verification summary for the MF bridge model.}
+\label{tab:verification_generated}
+\small
+\begin{tabular}{llcl}
+\toprule
+Check & Status & Metric & Scope \\
+\midrule
+Closed-form components & PASS & 2.2e-16 & beam, truss and bearing \\
+Dead-load reactions & PASS & 1.7e-16 & global equilibrium \\
+Service symmetry & PASS & 2.2e-16 & left/right response \\
+Mesh convergence & PASS & 0.0021 & service displacement \\
+Modal convergence & PASS & 0.0061 & first modes \\
+Cable service checks & WARN & 0.0566 & force scale warning \\
+\bottomrule
+\end{tabular}
+\end{table}

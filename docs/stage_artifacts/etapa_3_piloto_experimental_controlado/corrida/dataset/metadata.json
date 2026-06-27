@@ -1,0 +1,92 @@
+{
+  "n_scenarios": 64,
+  "n_steps": 21,
+  "sensor_names": [
+    "uz_D10",
+    "uz_D20",
+    "uz_D30",
+    "ax_D10",
+    "ax_D20",
+    "ax_D30",
+    "drift_P1",
+    "drift_P2",
+    "stay_P1_020_L",
+    "stay_P1_160_R",
+    "stay_P2_240_L",
+    "stay_P2_380_R"
+  ],
+  "sensor_definitions": [
+    {
+      "name": "uz_D10",
+      "kind": "disp",
+      "target": "D10C",
+      "component": "uz"
+    },
+    {
+      "name": "uz_D20",
+      "kind": "disp",
+      "target": "D20C",
+      "component": "uz"
+    },
+    {
+      "name": "uz_D30",
+      "kind": "disp",
+      "target": "D30C",
+      "component": "uz"
+    },
+    {
+      "name": "ax_D10",
+      "kind": "accel",
+      "target": "D10C",
+      "component": "uz"
+    },
+    {
+      "name": "ax_D20",
+      "kind": "accel",
+      "target": "D20C",
+      "component": "uz"
+    },
+    {
+      "name": "ax_D30",
+      "kind": "accel",
+      "target": "D30C",
+      "component": "uz"
+    },
+    {
+      "name": "drift_P1",
+      "kind": "disp",
+      "target": "P1L_TOP",
+      "component": "ux"
+    },
+    {
+      "name": "drift_P2",
+      "kind": "disp",
+      "target": "P2R_TOP",
+      "component": "ux"
+    },
+    {
+      "name": "stay_P1_020_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_020",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_160_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_160",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_240_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_240",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_380_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_380",
+      "component": "axial"
+    }
+  ]
+}

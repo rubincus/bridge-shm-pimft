@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+
+# Large generated data and model files
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.zip
+raw/
+checkpoints/
+models/
+outputs/
+runs/
+
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.spl
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,173 @@
+{
+  "stage": "stage_4_sensitivity_identifiability",
+  "output_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_4_sensibilidad_identificabilidad_alternativas\\corrida\\hybrid",
+  "torch_version": "2.12.1+cu130",
+  "cuda_available": true,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4090",
+  "n_targets": 8,
+  "targets": [
+    "C_P1_L_020",
+    "C_P1_R_080",
+    "C_P1_L_160",
+    "C_P1_R_200",
+    "C_P2_L_200",
+    "C_P2_R_240",
+    "C_P2_L_320",
+    "C_P2_R_380"
+  ],
+  "layout_name": "hybrid",
+  "n_sensors": 35,
+  "sensor_names": [
+    "uz_D10",
+    "uz_D20",
+    "uz_D30",
+    "ax_D10",
+    "ax_D20",
+    "ax_D30",
+    "drift_P1",
+    "drift_P2",
+    "stay_P1_020_L",
+    "stay_P1_160_R",
+    "stay_P2_240_L",
+    "stay_P2_380_R",
+    "stay_P1_020_R",
+    "stay_P1_080_L",
+    "stay_P1_080_R",
+    "stay_P1_160_L",
+    "stay_P1_200_L",
+    "stay_P1_200_R",
+    "stay_P2_200_L",
+    "stay_P2_200_R",
+    "stay_P2_240_R",
+    "stay_P2_320_L",
+    "stay_P2_320_R",
+    "stay_P2_380_L",
+    "uz_D05",
+    "uz_D15",
+    "uz_D25",
+    "uz_D35",
+    "uy_D10",
+    "uy_D20",
+    "uy_D30",
+    "uz_D20L",
+    "uz_D20R",
+    "drift_P1_y",
+    "drift_P2_y"
+  ],
+  "n_steps": 21,
+  "lanes": [
+    "left",
+    "center",
+    "right"
+  ],
+  "severities": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "snr_db": 40.0,
+  "detection_z_threshold": 3.0,
+  "detectable_counts": {
+    "5pct": 16,
+    "10pct": 16,
+    "20pct": 16
+  },
+  "total_cases_per_severity": 16,
+  "best_sensors": [
+    {
+      "sensor": "stay_P2_200_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_200",
+      "fisher_score": 4201535095.285675,
+      "mean_area_prestress_separation_z": 509.95255219053865,
+      "normalized_fisher_score": 1.0
+    },
+    {
+      "sensor": "stay_P1_200_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_200",
+      "fisher_score": 3761522035.2785788,
+      "mean_area_prestress_separation_z": 468.3413257151017,
+      "normalized_fisher_score": 0.8952732632173388
+    },
+    {
+      "sensor": "stay_P2_320_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_320",
+      "fisher_score": 1882303238.257421,
+      "mean_area_prestress_separation_z": 130.78521503158024,
+      "normalized_fisher_score": 0.4480036928334732
+    },
+    {
+      "sensor": "stay_P1_080_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_080",
+      "fisher_score": 1810822034.0464685,
+      "mean_area_prestress_separation_z": 124.88483003404245,
+      "normalized_fisher_score": 0.4309905767723559
+    },
+    {
+      "sensor": "stay_P2_200_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_200",
+      "fisher_score": 1791358963.03064,
+      "mean_area_prestress_separation_z": 145.4685693505551,
+      "normalized_fisher_score": 0.4263582053713251
+    },
+    {
+      "sensor": "stay_P1_200_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_200",
+      "fisher_score": 1676096325.7334175,
+      "mean_area_prestress_separation_z": 136.9401105739633,
+      "normalized_fisher_score": 0.39892474719872706
+    }
+  ],
+  "recommended_sensors": [
+    {
+      "rank": 1,
+      "sensor": "uy_D20",
+      "cumulative_logdet": -17.926308976986405,
+      "condition_number": 5359570.940251185,
+      "selected_set": "uy_D20"
+    },
+    {
+      "rank": 2,
+      "sensor": "stay_P1_080_R",
+      "cumulative_logdet": 56.94994361548359,
+      "condition_number": 1252309.134331059,
+      "selected_set": "uy_D20;stay_P1_080_R"
+    },
+    {
+      "rank": 3,
+      "sensor": "stay_P2_320_L",
+      "cumulative_logdet": 114.6798342547041,
+      "condition_number": 694445.2735804438,
+      "selected_set": "uy_D20;stay_P1_080_R;stay_P2_320_L"
+    },
+    {
+      "rank": 4,
+      "sensor": "stay_P2_240_R",
+      "cumulative_logdet": 150.86448760987741,
+      "condition_number": 459897.7533373912,
+      "selected_set": "uy_D20;stay_P1_080_R;stay_P2_320_L;stay_P2_240_R"
+    },
+    {
+      "rank": 5,
+      "sensor": "stay_P1_160_L",
+      "cumulative_logdet": 183.69373640297746,
+      "condition_number": 91576.16589221502,
+      "selected_set": "uy_D20;stay_P1_080_R;stay_P2_320_L;stay_P2_240_R;stay_P1_160_L"
+    },
+    {
+      "rank": 6,
+      "sensor": "stay_P2_200_L",
+      "cumulative_logdet": 209.42113400359727,
+      "condition_number": 66939.7335316818,
+      "selected_set": "uy_D20;stay_P1_080_R;stay_P2_320_L;stay_P2_240_R;stay_P1_160_L;stay_P2_200_L"
+    }
+  ],
+  "confounded_area_vs_prestress_targets": [],
+  "mean_abs_area_vs_prestress_cosine": 0.8793873048815768
+}

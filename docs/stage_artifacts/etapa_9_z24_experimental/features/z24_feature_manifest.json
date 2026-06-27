@@ -1,0 +1,37 @@
+{
+  "source": "thanglexuan/Z24-dataset-processed",
+  "raw_shape": [
+    1530,
+    27,
+    6000
+  ],
+  "feature_shape": [
+    1530,
+    27,
+    20
+  ],
+  "feature_names": [
+    "std",
+    "rms",
+    "maxabs",
+    "crest",
+    "band_00",
+    "band_01",
+    "band_02",
+    "band_03",
+    "band_04",
+    "band_05",
+    "band_06",
+    "band_07",
+    "band_08",
+    "band_09",
+    "band_10",
+    "band_11",
+    "centroid",
+    "bandwidth",
+    "entropy",
+    "dominant_freq"
+  ],
+  "n_bands": 12,
+  "note": "Features are dynamic summaries of acceleration records; frequency axes are normalized because the processed data card does not expose a sampling rate."
+}

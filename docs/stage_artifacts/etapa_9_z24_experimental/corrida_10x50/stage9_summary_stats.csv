@@ -1,0 +1,117 @@
+method,method_label,split,metric,n_runs,mean,std,ci95_low,ci95_high
+healthy_bank,Nearest healthy-reference bank,train,binary_f1,1,0.9356984478935698,0.0,0.9356984478935698,0.9356984478935698
+healthy_bank,Nearest healthy-reference bank,train,healthy_fpr,1,0.0,0.0,0.0,0.0
+healthy_bank,Nearest healthy-reference bank,train,roc_auc,1,1.0,0.0,1.0,1.0
+healthy_bank,Nearest healthy-reference bank,train,scenario_accuracy,1,0.10098039215686275,0.0,0.10098039215686275,0.10098039215686275
+healthy_bank,Nearest healthy-reference bank,train,scenario_macro_f1,1,0.035506312919648134,0.0,0.035506312919648134,0.035506312919648134
+healthy_bank,Nearest healthy-reference bank,train,damage_scenario_macro_f1,1,0.005596043727225403,0.0,0.005596043727225403,0.005596043727225403
+healthy_bank,Nearest healthy-reference bank,train,ordinal_label_mae,1,7.620833333333334,0.0,7.620833333333334,7.620833333333334
+healthy_bank,Nearest healthy-reference bank,train,healthy_reference_feature_mae_z,1,0.5506028532981873,0.0,0.5506028532981873,0.5506028532981873
+healthy_bank,Nearest healthy-reference bank,train,runtime_s,1,0.0,0.0,0.0,0.0
+healthy_bank,Nearest healthy-reference bank,validation,binary_f1,1,0.9570552147239264,0.0,0.9570552147239264,0.9570552147239264
+healthy_bank,Nearest healthy-reference bank,validation,healthy_fpr,1,1.0,0.0,1.0,1.0
+healthy_bank,Nearest healthy-reference bank,validation,roc_auc,1,0.0,0.0,0.0,0.0
+healthy_bank,Nearest healthy-reference bank,validation,scenario_accuracy,1,0.052941176470588235,0.0,0.052941176470588235,0.052941176470588235
+healthy_bank,Nearest healthy-reference bank,validation,scenario_macro_f1,1,0.006016042780748664,0.0,0.006016042780748664,0.006016042780748664
+healthy_bank,Nearest healthy-reference bank,validation,damage_scenario_macro_f1,1,0.006378454996456414,0.0,0.006378454996456414,0.006378454996456414
+healthy_bank,Nearest healthy-reference bank,validation,ordinal_label_mae,1,7.525,0.0,7.525,7.525
+healthy_bank,Nearest healthy-reference bank,validation,healthy_reference_feature_mae_z,1,0.8073152303695679,0.0,0.8073152303695679,0.8073152303695679
+healthy_bank,Nearest healthy-reference bank,validation,runtime_s,1,0.0,0.0,0.0,0.0
+healthy_bank,Nearest healthy-reference bank,test,binary_f1,1,0.9696969696969697,0.0,0.9696969696969697,0.9696969696969697
+healthy_bank,Nearest healthy-reference bank,test,healthy_fpr,1,1.0,0.0,1.0,1.0
+healthy_bank,Nearest healthy-reference bank,test,roc_auc,1,0.555,0.0,0.555,0.555
+healthy_bank,Nearest healthy-reference bank,test,scenario_accuracy,1,0.058823529411764705,0.0,0.058823529411764705,0.058823529411764705
+healthy_bank,Nearest healthy-reference bank,test,scenario_macro_f1,1,0.0065359477124183,0.0,0.0065359477124183,0.0065359477124183
+healthy_bank,Nearest healthy-reference bank,test,damage_scenario_macro_f1,1,0.007352941176470588,0.0,0.007352941176470588,0.007352941176470588
+healthy_bank,Nearest healthy-reference bank,test,ordinal_label_mae,1,7.5,0.0,7.5,7.5
+healthy_bank,Nearest healthy-reference bank,test,healthy_reference_feature_mae_z,1,0.83004230260849,0.0,0.83004230260849,0.83004230260849
+healthy_bank,Nearest healthy-reference bank,test,runtime_s,1,0.0,0.0,0.0,0.0
+healthy_bank,Nearest healthy-reference bank,held-out,binary_f1,1,0.9696969696969697,0.0,0.9696969696969697,0.9696969696969697
+healthy_bank,Nearest healthy-reference bank,held-out,healthy_fpr,1,1.0,0.0,1.0,1.0
+healthy_bank,Nearest healthy-reference bank,held-out,roc_auc,1,0.15,0.0,0.15,0.15
+healthy_bank,Nearest healthy-reference bank,held-out,scenario_accuracy,1,0.058823529411764705,0.0,0.058823529411764705,0.058823529411764705
+healthy_bank,Nearest healthy-reference bank,held-out,scenario_macro_f1,1,0.0065359477124183,0.0,0.0065359477124183,0.0065359477124183
+healthy_bank,Nearest healthy-reference bank,held-out,damage_scenario_macro_f1,1,0.007352941176470588,0.0,0.007352941176470588,0.007352941176470588
+healthy_bank,Nearest healthy-reference bank,held-out,ordinal_label_mae,1,7.5,0.0,7.5,7.5
+healthy_bank,Nearest healthy-reference bank,held-out,healthy_reference_feature_mae_z,1,0.9292678833007812,0.0,0.9292678833007812,0.9292678833007812
+healthy_bank,Nearest healthy-reference bank,held-out,runtime_s,1,0.0,0.0,0.0,0.0
+st_absolute,ST on sparse dynamic features,train,binary_f1,10,0.90226835463461,0.12017791009238606,0.8277813142497582,0.9767553950194617
+st_absolute,ST on sparse dynamic features,train,healthy_fpr,10,0.0,0.0,0.0,0.0
+st_absolute,ST on sparse dynamic features,train,roc_auc,10,0.9996527777777778,0.0002764484007522264,0.9994814332838078,0.9998241222717479
+st_absolute,ST on sparse dynamic features,train,scenario_accuracy,10,0.9187254901960784,0.01145610131115663,0.9116249250392947,0.9258260553528621
+st_absolute,ST on sparse dynamic features,train,scenario_macro_f1,10,0.9181035887050093,0.01169015721788762,0.9108579541942688,0.9253492232157497
+st_absolute,ST on sparse dynamic features,train,damage_scenario_macro_f1,10,0.8673848708896997,0.023634800902847364,0.8527358695217698,0.8820338722576296
+st_absolute,ST on sparse dynamic features,train,ordinal_label_mae,10,0.2504166666666666,0.040955151811176864,0.22503240058497395,0.27580093274835926
+st_absolute,ST on sparse dynamic features,train,healthy_reference_feature_mae_z,10,0.5506028532981873,0.0,0.5506028532981873,0.5506028532981873
+st_absolute,ST on sparse dynamic features,train,runtime_s,10,3.617234649998136,0.07099464463411556,3.573231713369397,3.661237586626875
+st_absolute,ST on sparse dynamic features,validation,binary_f1,10,0.7319209442837687,0.14397681414028085,0.6426831903479159,0.8211586982196216
+st_absolute,ST on sparse dynamic features,validation,healthy_fpr,10,0.0,0.0,0.0,0.0
+st_absolute,ST on sparse dynamic features,validation,roc_auc,10,0.8363125,0.07403924564603112,0.790422500113496,0.882202499886504
+st_absolute,ST on sparse dynamic features,validation,scenario_accuracy,10,0.18294117647058822,0.030934440977663364,0.16376781131042964,0.2021145416307468
+st_absolute,ST on sparse dynamic features,validation,scenario_macro_f1,10,0.16138684125904446,0.02553756028333575,0.14555849740872207,0.17721518510936685
+st_absolute,ST on sparse dynamic features,validation,damage_scenario_macro_f1,10,0.15435626093820806,0.02501104269635074,0.13885425606927532,0.1698582658071408
+st_absolute,ST on sparse dynamic features,validation,ordinal_label_mae,10,4.205625,0.24064889852461618,4.0564692673932905,4.35478073260671
+st_absolute,ST on sparse dynamic features,validation,healthy_reference_feature_mae_z,10,0.8073152303695679,0.0,0.8073152303695679,0.8073152303695679
+st_absolute,ST on sparse dynamic features,validation,runtime_s,10,3.617234649998136,0.07099464463411556,3.573231713369397,3.661237586626875
+st_absolute,ST on sparse dynamic features,test,binary_f1,10,0.5951951345331548,0.20697028032487688,0.4669136257502863,0.7234766433160232
+st_absolute,ST on sparse dynamic features,test,healthy_fpr,10,0.02,0.0421637021355784,-0.006133333333333338,0.04613333333333334
+st_absolute,ST on sparse dynamic features,test,roc_auc,10,0.8709374999999999,0.0728965746127881,0.8257557349574397,0.9161192650425601
+st_absolute,ST on sparse dynamic features,test,scenario_accuracy,10,0.06000000000000001,0.012646678820860471,0.05216150725753581,0.06783849274246422
+st_absolute,ST on sparse dynamic features,test,scenario_macro_f1,10,0.04391922530285218,0.01434076533405945,0.03503072686111197,0.05280772374459239
+st_absolute,ST on sparse dynamic features,test,damage_scenario_macro_f1,10,0.030845320831187368,0.013929426311082993,0.022211772957257486,0.03947886870511725
+st_absolute,ST on sparse dynamic features,test,ordinal_label_mae,10,5.954375000000001,0.6180660501605887,5.571293693265458,6.337456306734543
+st_absolute,ST on sparse dynamic features,test,healthy_reference_feature_mae_z,10,0.83004230260849,0.0,0.83004230260849,0.83004230260849
+st_absolute,ST on sparse dynamic features,test,runtime_s,10,3.617234649998136,0.07099464463411556,3.573231713369397,3.661237586626875
+st_absolute,ST on sparse dynamic features,held-out,binary_f1,10,0.47154943082026896,0.18699231351136006,0.3556503941547945,0.5874484674857434
+st_absolute,ST on sparse dynamic features,held-out,healthy_fpr,10,0.17,0.17029386365926402,0.06445076978016373,0.2755492302198363
+st_absolute,ST on sparse dynamic features,held-out,roc_auc,10,0.670625,0.14710428321054725,0.579448820651688,0.761801179348312
+st_absolute,ST on sparse dynamic features,held-out,scenario_accuracy,10,0.08823529411764706,0.027450980392156862,0.07122100019705485,0.10524958803823928
+st_absolute,ST on sparse dynamic features,held-out,scenario_macro_f1,10,0.056653256712111355,0.017090776774556646,0.04606028352064676,0.06724622990357595
+st_absolute,ST on sparse dynamic features,held-out,damage_scenario_macro_f1,10,0.04652380327316146,0.014306486768905027,0.037656550906220096,0.055391055640102826
+st_absolute,ST on sparse dynamic features,held-out,ordinal_label_mae,10,5.851875000000001,0.48862095127795935,5.549024596770764,6.154725403229238
+st_absolute,ST on sparse dynamic features,held-out,healthy_reference_feature_mae_z,10,0.9292678833007812,0.0,0.9292678833007812,0.9292678833007812
+st_absolute,ST on sparse dynamic features,held-out,runtime_s,10,3.617234649998136,0.07099464463411556,3.573231713369397,3.661237586626875
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,binary_f1,10,0.6119706246133744,0.26843472941748375,0.44559305559552487,0.7783481936312239
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,healthy_fpr,10,0.0,0.0,0.0,0.0
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,roc_auc,10,1.0,0.0,1.0,1.0
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,scenario_accuracy,10,0.9607843137254901,0.005972440157678776,0.9570825569643754,0.9644860704866048
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,scenario_macro_f1,10,0.9606864345885668,0.00600015570505356,0.9569674995532168,0.9644053696239169
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,damage_scenario_macro_f1,10,0.9582293367503526,0.006375165436619411,0.9542779682752932,0.962180705225412
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,ordinal_label_mae,10,0.12458333333333335,0.021807103625161195,0.11106715047447582,0.13809951619219088
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,hidden_sensor_feature_mae_z,10,0.4195657938718796,0.003189333365754186,0.4175890245718222,0.421542563171937
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,healthy_reference_feature_mae_z,10,0.5506028532981873,0.0,0.5506028532981873,0.5506028532981873
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,reconstruction_skill_vs_healthy,10,0.23798834067309596,0.005792438863419685,0.23439814987002205,0.24157853147616987
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,train,runtime_s,10,3.7796323499875144,0.08147079052012125,3.729136230867179,3.8301284691078497
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,binary_f1,10,0.7553709457217155,0.2504480744162316,0.6001416209730226,0.9106002704704084
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,healthy_fpr,10,0.0,0.0,0.0,0.0
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,roc_auc,10,0.9413124999999999,0.03612460351570196,0.9189222387706916,0.9637027612293082
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,scenario_accuracy,10,0.16647058823529415,0.015200821524168087,0.1570490214441658,0.1758921550264225
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,scenario_macro_f1,10,0.14302013864203317,0.016782897919429267,0.13261799074198766,0.15342228654207868
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,damage_scenario_macro_f1,10,0.15785769507138403,0.017471766999405856,0.14702858169206992,0.16868680845069814
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,ordinal_label_mae,10,3.9643750000000004,0.29129515029147557,3.783828395328704,4.144921604671296
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,hidden_sensor_feature_mae_z,10,0.7020959615707397,0.007517124778354447,0.6974367993627032,0.7067551237787763
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,healthy_reference_feature_mae_z,10,0.8073152303695679,0.0,0.8073152303695679,0.8073152303695679
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,reconstruction_skill_vs_healthy,10,0.13033232229579203,0.009311263426695545,0.12456114143264432,0.13610350315893974
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,validation,runtime_s,10,3.7796323499875144,0.08147079052012125,3.729136230867179,3.8301284691078497
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,binary_f1,10,0.7910455533293047,0.22103176110571365,0.6540486484641793,0.9280424581944301
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,healthy_fpr,10,0.43,0.20027758514399735,0.3058666666666667,0.5541333333333334
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,roc_auc,10,0.7569999999999999,0.11366022098048785,0.6865526651793459,0.8274473348206539
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,scenario_accuracy,10,0.027647058823529407,0.013313133487661142,0.019395493199014815,0.035898624448043995
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,scenario_macro_f1,10,0.028105845055691782,0.011926267228041776,0.020713868044502568,0.035497822066881
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,damage_scenario_macro_f1,10,0.030547685616200443,0.012787806632034755,0.02262172095013328,0.03847365028226761
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,ordinal_label_mae,10,5.195625000000001,0.430308452837419,4.92891705775168,5.462332942248321
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,hidden_sensor_feature_mae_z,10,0.7408656358718873,0.010205642108133406,0.7345401133588273,0.7471911583849472
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,healthy_reference_feature_mae_z,10,0.83004230260849,0.0,0.83004230260849,0.83004230260849
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,reconstruction_skill_vs_healthy,10,0.10743629144726274,0.012295327691204618,0.09981556839112292,0.11505701450340257
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,test,runtime_s,10,3.7796323499875144,0.08147079052012125,3.729136230867179,3.8301284691078497
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,binary_f1,10,0.7215581279030443,0.22746296297993596,0.5805751228190013,0.8625411329870873
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,healthy_fpr,10,0.4,0.26246692913372704,0.23732131191961395,0.5626786880803861
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,roc_auc,10,0.6570625,0.09253051767600184,0.5997114909695953,0.7144135090304047
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,scenario_accuracy,10,0.04294117647058823,0.021308592920622992,0.029733973747536634,0.05614837919363983
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,scenario_macro_f1,10,0.03582577427341948,0.021059861675510036,0.02277273677328997,0.04887881177354899
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,damage_scenario_macro_f1,10,0.03901718127017212,0.0228355973126943,0.024863531419419403,0.053170831120924834
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,ordinal_label_mae,10,6.536875,0.31784935394862074,6.339869929387028,6.7338800706129724
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,hidden_sensor_feature_mae_z,10,0.8873969852924347,0.01570900075985505,0.877660445747809,0.8971335248370604
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,healthy_reference_feature_mae_z,10,0.9292678833007812,0.0,0.9292678833007812,0.9292678833007812
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,reconstruction_skill_vs_healthy,10,0.04505794159120206,0.01690470642766251,0.034580295995573274,0.05553558718683084
+pimft_lite,PI-MF-T-lite with healthy-bank contrast and ROM branch,held-out,runtime_s,10,3.7796323499875144,0.08147079052012125,3.729136230867179,3.8301284691078497

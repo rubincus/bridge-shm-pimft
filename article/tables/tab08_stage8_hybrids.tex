@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Stage 8 held-out comparison of PI-MF-T variants over 30 paired runs.}
+\label{tab:stage8_hybrids_generated}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+\toprule
+Method & Param. F1 & 95\% CI & B-stiff. F1 & FPR & Deck MAE & s/run \\
+\midrule
+PI-MF-T & 0.713 & [0.705, 0.721] & 0.990 & 0.015 & 0.092 & 7.81 \\
+ST & 0.713 & [0.705, 0.721] & 0.990 & 0.015 & 0.111 & 2.62 \\
+PI-MF-T no phys. & 0.727 & [0.719, 0.734] & 0.998 & 0.018 & 0.089 & 4.55 \\
+hard PI-MF-T & 0.703 & [0.691, 0.715] & 0.982 & 0.019 & 0.092 & 5.15 \\
+MF-PINN & 0.727 & [0.717, 0.737] & 0.968 & 0.012 & 0.117 & 3.18 \\
+PI-MF-T no HF & 0.580 & [0.560, 0.600] & 0.817 & 0.032 & 0.133 & 5.10 \\
+\bottomrule
+\end{tabularx}
+\end{table}

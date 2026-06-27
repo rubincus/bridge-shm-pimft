@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Paired held-out differences using late fusion as the reference method.}
+\label{tab:stage8_paired_tests_generated}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Method & Metric & Delta & p t-test & p Wilcoxon & $d_z$ \\
+\midrule
+MF-PINN & Param. F1 & -0.014 & 0.04 & 0.04 & -0.386 \\
+MF-PINN & Bearing-stiff. F1 & 0.022 & 0.05 & 0.23 & 0.374 \\
+MF-PINN & Deck MAE & -0.025 & 9.9e-15 & 1.9e-09 & -2.626 \\
+hard PI-MF-T & Param. F1 & 0.010 & 0.13 & 0.07 & 0.282 \\
+hard PI-MF-T & Bearing-stiff. F1 & 0.008 & 0.38 & 0.51 & 0.163 \\
+hard PI-MF-T & Deck MAE & 0.000 & -- & 1.00 & -- \\
+PI-MF-T no HF & Param. F1 & 0.133 & 3.1e-13 & 1.9e-09 & 2.288 \\
+PI-MF-T no HF & Bearing-stiff. F1 & 0.172 & 1.2e-13 & 3.6e-06 & 2.375 \\
+PI-MF-T no HF & Deck MAE & -0.041 & 1.2e-15 & 1.9e-09 & -2.854 \\
+PI-MF-T no phys. & Param. F1 & -0.014 & 0.01 & 0.02 & -0.493 \\
+PI-MF-T no phys. & Bearing-stiff. F1 & -0.008 & 0.15 & 0.07 & -0.267 \\
+PI-MF-T no phys. & Deck MAE & 0.003 & 0.01 & 0.00 & 0.544 \\
+ST & Param. F1 & 0.000 & -- & 1.00 & -- \\
+ST & Bearing-stiff. F1 & 0.000 & -- & 1.00 & -- \\
+ST & Deck MAE & -0.019 & 4.8e-10 & 5.6e-09 & -1.669 \\
+\bottomrule
+\end{tabular}
+\end{table}

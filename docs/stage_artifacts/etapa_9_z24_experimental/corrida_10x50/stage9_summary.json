@@ -1,0 +1,58 @@
+{
+  "output_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50",
+  "raw_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\raw",
+  "feature_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\features",
+  "methods": [
+    "healthy_bank",
+    "st_absolute",
+    "pimft_lite"
+  ],
+  "n_runs": 10,
+  "base_seed": 20260624,
+  "epochs": 50,
+  "batch_size": 64,
+  "lr": 0.0004,
+  "rank": 24,
+  "sensor_stride": 3,
+  "selected_sensors": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    26
+  ],
+  "hidden_sensors": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14,
+    16,
+    17,
+    19,
+    20,
+    22,
+    23,
+    25
+  ],
+  "device": "cuda",
+  "stats_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\stage9_summary_stats.csv",
+  "runs_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\stage9_runs.csv",
+  "paired_tests_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\stage9_paired_tests.csv",
+  "split_counts_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\stage9_split_counts.csv",
+  "figures": {
+    "detection": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\figures\\fig_stage9_z24_detection.png",
+    "reconstruction": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\figures\\fig_stage9_z24_reconstruction.png",
+    "confusion": "C:\\Investigaci\u00f3n\\Puente\\etapa_9_z24_experimental\\corrida_10x50\\figures\\fig_stage9_z24_confusion.png"
+  }
+}

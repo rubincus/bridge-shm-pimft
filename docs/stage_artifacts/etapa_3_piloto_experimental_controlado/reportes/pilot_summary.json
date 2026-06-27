@@ -1,0 +1,100 @@
+{
+  "stage": "stage_3_controlled_pilot",
+  "output_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_3_piloto_experimental_controlado\\corrida",
+  "n_scenarios": 64,
+  "n_steps": 21,
+  "seed": 20260624,
+  "rank": 6,
+  "epochs": 60,
+  "energy_rank_fraction": 0.9996962628125277,
+  "n_train_samples": 672,
+  "report": "C:\\Investigaci\u00f3n\\Puente\\etapa_3_piloto_experimental_controlado\\corrida\\reporte_etapa_3_piloto_experimental_controlado.md",
+  "reconstruction_metrics": [
+    {
+      "split": "train",
+      "n_scenarios": 32,
+      "n_samples": 672,
+      "deck_mae_m": 0.0014136747760647732,
+      "deck_rmse_m": 0.002302090619732419,
+      "deck_max_abs_error_m": 0.017837681613658243,
+      "deck_mae_mm": 1.4136747760647732,
+      "deck_rmse_mm": 2.3020906197324194
+    },
+    {
+      "split": "validation",
+      "n_scenarios": 8,
+      "n_samples": 168,
+      "deck_mae_m": 0.0017835691477428967,
+      "deck_rmse_m": 0.0030141972089272042,
+      "deck_max_abs_error_m": 0.018227718590002717,
+      "deck_mae_mm": 1.7835691477428968,
+      "deck_rmse_mm": 3.014197208927204
+    },
+    {
+      "split": "test",
+      "n_scenarios": 16,
+      "n_samples": 336,
+      "deck_mae_m": 0.0016271381332424732,
+      "deck_rmse_m": 0.002813234349721552,
+      "deck_max_abs_error_m": 0.01870635872541182,
+      "deck_mae_mm": 1.6271381332424733,
+      "deck_rmse_mm": 2.813234349721552
+    },
+    {
+      "split": "blind",
+      "n_scenarios": 8,
+      "n_samples": 168,
+      "deck_mae_m": 0.001420982465140637,
+      "deck_rmse_m": 0.002369028370004579,
+      "deck_max_abs_error_m": 0.01461911224464818,
+      "deck_mae_mm": 1.420982465140637,
+      "deck_rmse_mm": 2.369028370004579
+    }
+  ],
+  "damage_metrics": [
+    {
+      "split": "train",
+      "n_scenarios": 32,
+      "damage_severity_mae": 0.061725114522223234,
+      "damage_severity_rmse": 0.07726644511184738,
+      "damage_binary_accuracy": 1.0,
+      "false_positive_rate_D0": 0.0,
+      "true_positive_rate_damaged": 1.0,
+      "label_threshold": 0.05,
+      "detection_threshold": 0.07580980199910788
+    },
+    {
+      "split": "validation",
+      "n_scenarios": 8,
+      "damage_severity_mae": 0.16947926501030214,
+      "damage_severity_rmse": 0.23148624369484933,
+      "damage_binary_accuracy": 0.875,
+      "false_positive_rate_D0": 1.0,
+      "true_positive_rate_damaged": 1.0,
+      "label_threshold": 0.05,
+      "detection_threshold": 0.07580980199910788
+    },
+    {
+      "split": "test",
+      "n_scenarios": 16,
+      "damage_severity_mae": 0.13311286724732443,
+      "damage_severity_rmse": 0.18160296475471377,
+      "damage_binary_accuracy": 0.875,
+      "false_positive_rate_D0": 1.0,
+      "true_positive_rate_damaged": 1.0,
+      "label_threshold": 0.05,
+      "detection_threshold": 0.07580980199910788
+    },
+    {
+      "split": "blind",
+      "n_scenarios": 8,
+      "damage_severity_mae": 0.13065381627812447,
+      "damage_severity_rmse": 0.15786966928720053,
+      "damage_binary_accuracy": 0.875,
+      "false_positive_rate_D0": 1.0,
+      "true_positive_rate_damaged": 1.0,
+      "label_threshold": 0.05,
+      "detection_threshold": 0.07580980199910788
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "selected_for_optimization": "A_hf_baseline",
+  "selected_for_selective_validation": "C_hf_catenary_4seg",
+  "baseline_to_fixed_separation_gain": 2.0500318467231438e-05,
+  "baseline_to_catenary_separation_gain": 0.0010707698855298986,
+  "catenary_runtime_ratio_vs_baseline": 0.5675231260637664,
+  "catenary_first_frequency_shift_vs_baseline": 0.3725695836830904,
+  "catenary_local_mode_risk": true,
+  "rationale": "El HF baseline es la opcion de produccion: converge, mantiene fundaciones flexibles y la catenaria aproximada no mejora la separacion lo suficiente para reemplazarlo. La variante catenaria queda como validacion selectiva porque agrega fidelidad geometrica, pero puede introducir modos locales de tirantes segmentados."
+}

@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering
+\caption{External Z24 dynamic-data assimilation check on the segment-held-out set over 10 paired runs. The healthy-bank row is the nearest measured healthy-reference predictor.}
+\label{tab:z24_external_check}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+Method & Damage F1 & 95\% CI & Healthy FPR & Scenario macro F1 & Hidden-sensor MAE (z) \\
+\midrule
+Healthy-reference bank & 0.405 & -- & 0.167 & 0.015 & 0.574 \\
+ST & 0.855 & [0.791, 0.920] & 0.011 & 0.523 & -- \\
+PI-MF-T-lite & 0.939 & [0.910, 0.968] & 0.089 & 0.492 & 0.447 \\
+\bottomrule
+\end{tabularx}
+\end{table}

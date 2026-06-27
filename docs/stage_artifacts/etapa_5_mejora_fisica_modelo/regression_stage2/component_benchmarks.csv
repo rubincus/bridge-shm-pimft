@@ -1,0 +1,5 @@
+case,computed,closed_form,relative_error,analysis_code
+cantilever_beam_tip_deflection,-0.0009920634920634918,-0.000992063492063492,2.185751579730777e-16,0
+column_axial_shortening,-0.0003333333333333333,-0.0003333333333333333,0.0,0
+stay_truss_axial_extension,0.005,0.005,0.0,0
+bearing_zero_length_spring,0.004,0.004,0.0,0

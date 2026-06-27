@@ -1,0 +1,251 @@
+{
+  "stage": "stage_6c_pairwise_specialist_dataset",
+  "pairing": "damaged_response_minus_intact_D0_same_traffic_temperature_fidelity",
+  "layout_name": "stay_dense",
+  "sensor_names": [
+    "uz_D10",
+    "uz_D20",
+    "uz_D30",
+    "ax_D10",
+    "ax_D20",
+    "ax_D30",
+    "drift_P1",
+    "drift_P2",
+    "stay_P1_020_L",
+    "stay_P1_160_R",
+    "stay_P2_240_L",
+    "stay_P2_380_R",
+    "stay_P1_020_R",
+    "stay_P1_080_L",
+    "stay_P1_080_R",
+    "stay_P1_160_L",
+    "stay_P1_200_L",
+    "stay_P1_200_R",
+    "stay_P2_200_L",
+    "stay_P2_200_R",
+    "stay_P2_240_R",
+    "stay_P2_320_L",
+    "stay_P2_320_R",
+    "stay_P2_380_L"
+  ],
+  "sensor_definitions": [
+    {
+      "name": "uz_D10",
+      "kind": "disp",
+      "target": "D10C",
+      "component": "uz"
+    },
+    {
+      "name": "uz_D20",
+      "kind": "disp",
+      "target": "D20C",
+      "component": "uz"
+    },
+    {
+      "name": "uz_D30",
+      "kind": "disp",
+      "target": "D30C",
+      "component": "uz"
+    },
+    {
+      "name": "ax_D10",
+      "kind": "accel",
+      "target": "D10C",
+      "component": "uz"
+    },
+    {
+      "name": "ax_D20",
+      "kind": "accel",
+      "target": "D20C",
+      "component": "uz"
+    },
+    {
+      "name": "ax_D30",
+      "kind": "accel",
+      "target": "D30C",
+      "component": "uz"
+    },
+    {
+      "name": "drift_P1",
+      "kind": "disp",
+      "target": "P1L_TOP",
+      "component": "ux"
+    },
+    {
+      "name": "drift_P2",
+      "kind": "disp",
+      "target": "P2R_TOP",
+      "component": "ux"
+    },
+    {
+      "name": "stay_P1_020_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_020",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_160_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_160",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_240_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_240",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_380_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_380",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_020_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_020",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_080_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_080",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_080_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_080",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_160_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_160",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_200_L",
+      "kind": "cable_force",
+      "target": "C_P1_L_200",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P1_200_R",
+      "kind": "cable_force",
+      "target": "C_P1_R_200",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_200_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_200",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_200_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_200",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_240_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_240",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_320_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_320",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_320_R",
+      "kind": "cable_force",
+      "target": "C_P2_R_320",
+      "component": "axial"
+    },
+    {
+      "name": "stay_P2_380_L",
+      "kind": "cable_force",
+      "target": "C_P2_L_380",
+      "component": "axial"
+    }
+  ],
+  "positives_per_param": 8,
+  "n_damage_parameters": 26,
+  "n_d0": 72,
+  "n_combo": 56,
+  "n_hf": 24,
+  "n_records": 360,
+  "n_steps": 9,
+  "target_names": [
+    "area_loss:C_P1_L_020",
+    "area_loss:C_P1_R_080",
+    "area_loss:C_P1_L_160",
+    "area_loss:C_P1_R_200",
+    "area_loss:C_P2_L_200",
+    "area_loss:C_P2_R_240",
+    "area_loss:C_P2_L_320",
+    "area_loss:C_P2_R_380",
+    "prestress_loss:C_P1_L_020",
+    "prestress_loss:C_P1_R_080",
+    "prestress_loss:C_P1_L_160",
+    "prestress_loss:C_P1_R_200",
+    "prestress_loss:C_P2_L_200",
+    "prestress_loss:C_P2_R_240",
+    "prestress_loss:C_P2_L_320",
+    "prestress_loss:C_P2_R_380",
+    "deck_loss:0-80",
+    "deck_loss:80-140",
+    "deck_loss:140-220",
+    "deck_loss:220-320",
+    "deck_loss:320-400",
+    "pylon_loss:P1",
+    "pylon_loss:P2",
+    "pylon_loss:Z55",
+    "pylon_loss:TOP",
+    "bearing_stiffness_loss",
+    "load_scale",
+    "temperature_uniform_c",
+    "deck_gradient_c"
+  ],
+  "damage_target_names": [
+    "area_loss:C_P1_L_020",
+    "area_loss:C_P1_R_080",
+    "area_loss:C_P1_L_160",
+    "area_loss:C_P1_R_200",
+    "area_loss:C_P2_L_200",
+    "area_loss:C_P2_R_240",
+    "area_loss:C_P2_L_320",
+    "area_loss:C_P2_R_380",
+    "prestress_loss:C_P1_L_020",
+    "prestress_loss:C_P1_R_080",
+    "prestress_loss:C_P1_L_160",
+    "prestress_loss:C_P1_R_200",
+    "prestress_loss:C_P2_L_200",
+    "prestress_loss:C_P2_R_240",
+    "prestress_loss:C_P2_L_320",
+    "prestress_loss:C_P2_R_380",
+    "deck_loss:0-80",
+    "deck_loss:80-140",
+    "deck_loss:140-220",
+    "deck_loss:220-320",
+    "deck_loss:320-400",
+    "pylon_loss:P1",
+    "pylon_loss:P2",
+    "pylon_loss:Z55",
+    "pylon_loss:TOP",
+    "bearing_stiffness_loss"
+  ],
+  "stage4_sensor_basis": "Stage 4 alternatives selected stay_dense as the best score; hybrid remains available via --layout-name.",
+  "hf_form_finding": {
+    "converged": true,
+    "iterations": 13,
+    "max_relative_force_error": 0.0457445654594695,
+    "tolerance": 0.05,
+    "initial_strains_file": "C:\\Investigaci\u00f3n\\Puente\\etapa_6c_pairwise_especialistas\\corrida\\dataset\\hf_form_finding\\form_finding_initial_strains.json"
+  }
+}

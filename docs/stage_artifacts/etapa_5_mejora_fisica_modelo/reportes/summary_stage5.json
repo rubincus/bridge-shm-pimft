@@ -1,0 +1,64 @@
+{
+  "output_dir": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida",
+  "form_finding": {
+    "converged": true,
+    "iterations": 13,
+    "max_relative_force_error": 0.0457445654594695,
+    "tolerance": 0.05,
+    "initial_strains_file": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\form_finding\\form_finding_initial_strains.json"
+  },
+  "model_summary_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\lf_mf_hf_model_summary.csv",
+  "moving_response_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\lf_mf_hf_moving_response_summary.csv",
+  "cable_properties_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\cable_properties_lf_mf_hf.csv",
+  "construction_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\construction\\construction_stage_models.csv",
+  "hf_selective_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\hf_selective\\hf_selective_case_metrics.csv",
+  "hf_separation_csv": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\hf_selective\\hf_area_prestress_separation.csv",
+  "selective_cases": [
+    {
+      "case_id": "HF_intact",
+      "target": "intact",
+      "mechanism": "intact",
+      "max_abs_deck_uz_m": 0.0528659928562591,
+      "min_deck_uz_m": -0.0528659928562591,
+      "first_frequency_hz": 0.8765969734471081,
+      "signature_norm": 0.0
+    },
+    {
+      "case_id": "HF_area_10pct_C_P1_R_080",
+      "target": "C_P1_R_080",
+      "mechanism": "area_loss",
+      "max_abs_deck_uz_m": 0.05304056603135614,
+      "min_deck_uz_m": -0.05304056603135614,
+      "first_frequency_hz": 0.8765601588582557,
+      "signature_norm": 952.0135505608691
+    },
+    {
+      "case_id": "HF_prestress_10pct_C_P1_R_080",
+      "target": "C_P1_R_080",
+      "mechanism": "prestress_loss",
+      "max_abs_deck_uz_m": 0.05299494401636865,
+      "min_deck_uz_m": -0.05299494401636865,
+      "first_frequency_hz": 0.8765889479005143,
+      "signature_norm": 708.9174969165474
+    },
+    {
+      "case_id": "HF_area_10pct_C_P2_L_320",
+      "target": "C_P2_L_320",
+      "mechanism": "area_loss",
+      "max_abs_deck_uz_m": 0.053030081841295894,
+      "min_deck_uz_m": -0.053030081841295894,
+      "first_frequency_hz": 0.8765622299992428,
+      "signature_norm": 952.297961258832
+    },
+    {
+      "case_id": "HF_prestress_10pct_C_P2_L_320",
+      "target": "C_P2_L_320",
+      "mechanism": "prestress_loss",
+      "max_abs_deck_uz_m": 0.05298674384757546,
+      "min_deck_uz_m": -0.05298674384757546,
+      "first_frequency_hz": 0.8765869726693747,
+      "signature_norm": 707.5801376789292
+    }
+  ],
+  "report": "C:\\Investigaci\u00f3n\\Puente\\etapa_5_mejora_fisica_modelo\\corrida\\reporte_etapa_5_mejora_fisica_modelo.md"
+}

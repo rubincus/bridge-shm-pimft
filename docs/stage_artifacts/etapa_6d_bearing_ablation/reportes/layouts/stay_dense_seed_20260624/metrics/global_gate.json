@@ -1,0 +1,6 @@
+{
+  "score_gate": 0.03139240506329114,
+  "validation_scenario_f1": 0.9285714285714286,
+  "validation_scenario_fpr": 0.14285714285714285,
+  "target_scenario_fpr": 0.3
+}
